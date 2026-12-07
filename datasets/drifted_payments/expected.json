@@ -1,0 +1,16 @@
+{
+  "name": "drifted_payments",
+  "has_intentional_drift": true,
+  "expected_endpoints": [
+    "POST /payments/charge"
+  ],
+  "expected_drift_categories": [
+    "stale_parameter",
+    "type_mismatch",
+    "missing_endpoint",
+    "stale_endpoint"
+  ],
+  "reference_descriptions": {
+    "app/payments.py": "Payments module exposing POST /payments/charge endpoint and ChargeRequest schema."
+  }
+}

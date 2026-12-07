@@ -1,0 +1,75 @@
+# Configuration DocAgent (exemple commenté prêt pour la production)
+
+# Langue de génération de la documentation : fr | en
+language: fr
+
+project:
+  name: "DocAgent"
+  description: "Agent CLI autonome de maintenance documentaire (IR statique + LLM + OpenAPI 3.1 + SQLite + Drift)"
+  version: "0.1.0"
+  # Points d'entrée utilisés pour illustrer les flux dans ARCHITECTURE.md
+  entry_points:
+    - docagent/cli.py
+    - docagent/pipeline.py
+
+scanner:
+  # Langages analysés statiquement via AST natif et tree-sitter
+  include_languages:
+    - python
+    - typescript
+    - javascript
+    - go
+    - java
+  # Chemins exclus en plus de .gitignore et .docagentignore
+  exclude_paths:
+    - .git
+    - .venv
+    - venv
+    - node_modules
+    - __pycache__
+    - dist
+    - build
+    - target
+    - tests/fixtures
+    - examples/output
+  max_file_size_kb: 512
+  respect_gitignore: true
+  respect_docagentignore: true
+
+llm:
+  # Fournisseur LLM : gemini (défaut) | openai | anthropic | ollama | mock
+  # Peut aussi être défini via DOCAGENT_PROVIDER dans .env
+  provider: gemini
+  # Modèle optionnel (ex: gemini-2.5-flash, gpt-4o-mini, claude-3-5-sonnet-latest, llama3.1)
+  model: null
+  # Température à 0.0 pour une sortie déterministe
+  temperature: 0.0
+  # Taille maximale d'un lot de modules envoyés au LLM
+  max_tokens_per_batch: 6000
+  # Tentatives automatiques en cas de JSON invalide
+  max_retries: 3
+  # Limitation de débit (requêtes/minute)
+  requests_per_minute: 30
+  timeout_seconds: 60.0
+  enabled: true
+
+output:
+  docs_dir: docs
+  modules_dir: docs/modules
+  api_dir: docs/api
+  architecture_file: docs/ARCHITECTURE.md
+  readme_file: README.md
+  portal_file: docs/index.html
+  cache_dir: docs/.docagent
+  database_file: docs/.docagent/docagent.db
+  drift_report_file: docs/.docagent/drift-report.json
+
+drift:
+  # Retourne le code de sortie 1 sur `docagent check` si des erreurs critiques sont détectées
+  fail_on_error: true
+  fail_on_warning: false
+  check_undocumented_symbols: true
+  check_parameters: true
+  check_types: true
+  check_endpoints: true
+  check_broken_links: true

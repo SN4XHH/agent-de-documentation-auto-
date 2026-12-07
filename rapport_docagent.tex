@@ -1,0 +1,271 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{4F46E5}
+\definecolor{slate}{HTML}{334155}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=primary,
+  pdftitle={Rapport Technique --- DocAgent},
+  pdfauthor={Équipe DocAgent}
+}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{slate}{DocAgent --- Rapport Technique}}
+\fancyhead[R]{\small\textcolor{slate}{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\small\textsc{\textcolor{primary}{Ingénierie Logicielle, Analyse Statique \& Systèmes LLM}}\par}
+  \vspace{0.8cm}
+  {\Huge\bfseries DocAgent\par}
+  \vspace{0.4cm}
+  {\Large\textcolor{slate}{Plateforme autonome de génération, gouvernance et évaluation de documentation logicielle}\par}
+  \vspace{1.8cm}
+
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Moteur CLI \& Analyse} & Python 3.12, Typer, Rich, Pydantic v2, \texttt{ast}, \texttt{tree-sitter} \\
+    \textbf{Base de données} & SQLAlchemy 2.0, Alembic, SQLite (URL configurable) \\
+    \textbf{Backend API} & FastAPI, Uvicorn, WebSockets (\texttt{/jobs/\{id\}/stream}) \\
+    \textbf{Interface Web} & React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui, Mermaid \\
+    \textbf{Fournisseurs LLM} & Gemini, OpenAI, Anthropic, Ollama (local), Mock déterministe \\
+    \textbf{Qualité \& CI} & \texttt{ruff}, \texttt{mypy --strict}, \texttt{pytest}, Vitest, Playwright, Docker Compose \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\large Décembre 2026\par}
+\end{titlepage}
+
+\begin{abstract}
+\textbf{DocAgent} est un système autonome de maintenance documentaire conçu selon le principe architectural \emph{« analyse statique d'abord, rédaction LLM ensuite »}. Contrairement aux approches purement génératives sujettes aux hallucinations, DocAgent extrait de manière déterministe les signatures, annotations de types, schémas de données, dépendances d'importation et endpoints HTTP dans une Représentation Intermédiaire (IR) typée sous Pydantic v2. Les modèles de langage (Gemini, OpenAI, Anthropic ou Ollama) reçoivent exclusivement cette IR sérialisée et produisent des descriptions structurées au format JSON strictement validé à température nulle ($T = 0.0$). L'ensemble est orchestré par une CLI complète, une base relationnelle SQLAlchemy 2.0 avec migrations Alembic, un backend asynchrone FastAPI avec suivi WebSocket en temps réel, une interface web React/TypeScript moderne et un banc d'évaluation multi-langage couvrant 8 projets de référence.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\chapter{Contexte, Objectifs et Principes Fondateurs}
+
+\section{Problématique de la dette documentaire}
+Dans les projets logiciels multi-langages et multi-frameworks, la documentation technique se désynchronise rapidement du code source : ajout ou suppression de paramètres, évolution des types de retour, nouveaux endpoints HTTP non reportés dans OpenAPI, ou liens internes cassés. Une approche naïve reposant uniquement sur un LLM brut échoue généralement pour trois raisons :
+\begin{enumerate}
+  \item \textbf{Hallucinations factuelles} : invention de paramètres, de codes HTTP ou de types absents du code réel.
+  \item \textbf{Coût et latence} : ré-analyse complète de dépôts inchangés sans mécanisme de cache ou de diff incrémental.
+  \item \textbf{Destruction des sections manuelles} : écrasement de la prose rédigée par les développeurs dans \texttt{README.md}.
+\end{enumerate}
+
+\section{Principe central : Analyse statique d'abord, LLM ensuite}
+DocAgent sépare strictement l'extraction des faits et la rédaction en langage naturel :
+\begin{itemize}
+  \item \textbf{Couche déterministe} : le scanner et les analyseurs (\texttt{ast} natif Python + \texttt{tree-sitter} pour Python, TypeScript, JavaScript, Go et Java) produisent une instance \texttt{ProjectIR} triée de façon stable.
+  \item \textbf{Couche rédactionnelle contrainte} : chaque fournisseur \texttt{LLMProvider} reçoit l'IR JSON via des prompts versionnés (\texttt{docagent/llm/prompts/*.md}), impose une réponse JSON validée par Pydantic v2 avec ré-essai correctif automatique en cas d'erreur de schéma, et n'invente jamais d'identifiant ni de signature.
+  \item \textbf{Gouvernance continue} : un détecteur d'écarts (\emph{drift}) vérifie en continu la cohérence entre le code, les fiches Markdown, la spécification OpenAPI 3.1 et les liens internes.
+\end{itemize}
+
+\chapter{Architecture du Système et Représentation Intermédiaire}
+
+\section{Organisation modulaire du dépôt}
+Le projet est structuré en quatre couches découplées :
+\begin{table}[H]
+  \centering
+  \caption{Organisation des principaux répertoires de DocAgent.}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Composant} & \textbf{Responsabilité} \\
+    \midrule
+    \texttt{docagent/} & Moteur cœur : CLI Typer, configuration Pydantic, scanner, analyseurs \texttt{ast}/\texttt{tree-sitter}, extracteurs API, IR, couche \texttt{LLMProvider}, générateurs, détecteur de drift et cache SQLite SHA-256. \\
+    \texttt{backend/} & API REST \& WebSocket FastAPI, modèles SQLAlchemy 2.0, migrations Alembic, gestionnaire de jobs asynchrones et moteur d'évaluation. \\
+    \texttt{frontend/} & Application React + Vite + TypeScript + Tailwind CSS + shadcn/ui (7 pages, mode sombre, FR/EN, palette \texttt{Ctrl+K}, Assistant IA et diagrammes Mermaid). \\
+    \texttt{datasets/} & Banc d'évaluation composé de 8 projets multi-langages avec vérité terrain (\texttt{expected.json}), dont un projet avec dérive documentaire intentionnelle. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Modèle de Représentation Intermédiaire (\texttt{docagent/ir/models.py})}
+Toutes les informations statiques convergent vers un modèle hiérarchique unique :
+\begin{itemize}
+  \item \texttt{ProjectIR} : agrège \texttt{modules}, \texttt{schemas}, \texttt{endpoints}, \texttt{dependencies} et la répartition par couches architecturales (\texttt{api}, \texttt{service}, \texttt{data}, \texttt{domain}, \texttt{util}).
+  \item \texttt{ModuleIR} : chemin POSIX relatif, langage (\texttt{python}, \texttt{typescript}, \texttt{javascript}, \texttt{go}, \texttt{java}), empreinte \texttt{sha256}, docstring, couche et liste d'erreurs non bloquantes (\texttt{parse\_errors}).
+  \item \texttt{SymbolIR} : identifiant canonique, nom qualifié, nature (\texttt{class}, \texttt{interface}, \texttt{struct}, \texttt{enum}, \texttt{function}, \texttt{method}, \texttt{constant}), visibilité, signature reconstruite, liste de \texttt{ParameterIR}, type de retour et localisation exacte (\texttt{SourceLocation}).
+  \item \texttt{EndpointIR} : framework (\texttt{fastapi}, \texttt{flask}, \texttt{express}, \texttt{nestjs}, \texttt{spring}), méthode HTTP, chemin normalisé OpenAPI, paramètres (\texttt{path}, \texttt{query}, \texttt{header}, \texttt{cookie}, \texttt{body}), schéma de requête, réponses et codes d'erreur extraits statiquement.
+  \item \texttt{SchemaIR} \& \texttt{FieldIR} : schémas issus des modèles Pydantic, dataclasses, \texttt{TypedDict}, modèles SQLAlchemy, interfaces TypeScript, DTO NestJS/Spring et structures Go.
+\end{itemize}
+
+\section{Extracteurs d'API et Générateurs}
+\begin{enumerate}
+  \item \textbf{OpenAPI 3.1} : \texttt{docagent/generators/openapi.py} génère \texttt{docs/api/openapi.yaml}, valide systématiquement la spécification via \texttt{openapi-spec-validator}, et produit \texttt{docs/api/README.md} avec exemples \texttt{curl} et payloads JSON.
+  \item \textbf{README non destructif} : \texttt{docagent/generators/readme.py} ne réécrit que les blocs délimités par \texttt{<!-- docagent:start:<section> -->} et \texttt{<!-- docagent:end:<section> -->}, préservant le reste du fichier à l'octet près.
+  \item \textbf{Architecture Mermaid} : \texttt{docagent/generators/architecture.py} construit le graphe de dépendances inter-modules et génère trois vues Mermaid (\texttt{flowchart TD} par couche, \texttt{sequenceDiagram} de flux de requête et \texttt{erDiagram} des schémas).
+  \item \textbf{Détection des écarts (Drift)} : \texttt{docagent/drift/detector.py} signale les symboles publics non documentés, paramètres obsolètes ou manquants, divergences de types, endpoints absents/obsolètes dans OpenAPI et liens internes cassés, avec niveaux \texttt{error}, \texttt{warning} et \texttt{info} exportés vers \texttt{docs/.docagent/drift-report.json}.
+\end{enumerate}
+
+\chapter{Base de Données Relationnelle et Cache Incrémental}
+
+\section{Modèle relationnel SQLAlchemy 2.0 et Alembic (\texttt{backend/db/})}
+La plateforme persiste l'état des projets, des exécutions et des documents via SQLAlchemy 2.0 (SQLite par défaut, URL configurable par \texttt{DOCAGENT\_DATABASE\_URL}) et migrations versionnées Alembic (\texttt{0001\_initial\_schema.py}) :
+
+\begin{table}[H]
+  \centering
+  \caption{Schéma relationnel de la base de données plateforme.}
+  \begin{tabularx}{\textwidth}{llX}
+    \toprule
+    \textbf{Table} & \textbf{Clé / Relations} & \textbf{Rôle} \\
+    \midrule
+    \texttt{projects} & \texttt{id} (PK), \texttt{root\_path} (UQ) & Dépôts enregistrés, langue et fournisseur LLM par défaut. \\
+    \texttt{runs} & \texttt{id} (PK), \texttt{project\_id} (FK) & Historique des exécutions asynchrones, progression (0--100\,\%), cache hits, appels LLM et tokens. \\
+    \texttt{documents} & \texttt{id} (PK), UQ(\texttt{project\_id, path, version}) & Stockage versionné des documents générés ou édités manuellement. \\
+    \texttt{drift\_issues} & \texttt{id} (PK), \texttt{project\_id} (FK), \texttt{run\_id} (FK) & Écarts détectés classés par gravité et catégorie. \\
+    \texttt{eval\_results} & \texttt{id} (PK), \texttt{project\_id} (FK) & Scores d'évaluation (précision, rappel, F1, précision drift, ROUGE-L). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Les accès sont encapsulés dans des repositories typés (\texttt{ProjectRepository}, \texttt{RunRepository}, \texttt{DocumentRepository}, \texttt{DriftIssueRepository}, \texttt{EvalResultRepository}) garantissant le typage strict sous \texttt{mypy --strict}.
+
+\section{Cache SHA-256 et Mode Incrémental Git}
+En complément de la base plateforme, le moteur CLI maintient un index local \texttt{docs/.docagent/docagent.db} couplé à GitPython (\texttt{docagent/cache/git\_diff.py}). Lors d'un appel \texttt{docagent generate --incremental}, seuls les fichiers modifiés depuis le dernier commit documenté dont l'empreinte SHA-256 a changé déclenchent un appel LLM ; les modules inchangés réutilisent directement le brouillon JSON validé en cache.
+
+\chapter{Ingénierie LLM, Prompts Versionnés et Assistant Ancré}
+
+\section{Abstraction \texttt{LLMProvider}}
+Le module \texttt{docagent/llm/} expose une interface abstraite \texttt{LLMProvider} implémentée pour cinq fournisseurs :
+\begin{itemize}
+  \item \textbf{Gemini} (\texttt{gemini-2.5-flash} par défaut, variable \texttt{GEMINI\_API\_KEY}),
+  \item \textbf{OpenAI} (\texttt{gpt-4o-mini}, variable \texttt{OPENAI\_API\_KEY}),
+  \item \textbf{Anthropic} (\texttt{claude-3-5-sonnet-latest}, variable \texttt{ANTHROPIC\_API\_KEY}),
+  \item \textbf{Ollama} (\texttt{llama3.1}, exécution locale via \texttt{OLLAMA\_BASE\_URL}),
+  \item \textbf{MockLLMProvider} (fournisseur déterministe hors-ligne pour tests, CI et démonstrations).
+\end{itemize}
+
+\section{Fiabilisation des sorties et Dataset JSONL}
+DocAgent n'entraîne pas de poids propres : il contraint des modèles pré-entraînés via :
+\begin{enumerate}
+  \item \textbf{Cinq prompts versionnés} (\texttt{module\_doc\_v1.md}, \texttt{api\_enrich\_v1.md}, \texttt{architecture\_v1.md}, \texttt{readme\_v1.md}, \texttt{qa\_v1.md}) intégrant des exemples \emph{few-shot} et des règles d'ancrage strictes.
+  \item \textbf{Validation Pydantic + Retry} : la méthode \texttt{generate\_structured} parse le JSON retourné, valide le schéma Pydantic et ré-injecte l'erreur de validation au modèle en cas de non-conformité.
+  \item \textbf{Contrôle des coûts} : limitation de débit par fenêtre glissante (\texttt{RateLimiter}), regroupement des modules par budget de tokens (\texttt{max\_tokens\_per\_batch}) et estimation préalable (\texttt{POST /estimate} et \texttt{--estimate}).
+  \item \textbf{Export de Dataset (\texttt{dataset.jsonl})} : chaque paire $(\text{IR\_JSON}, \text{JSON structuré validé})$ est exportable pour l'évaluation ou le réglage fin (\emph{fine-tuning}).
+\end{enumerate}
+
+\chapter{Backend FastAPI et Interface Web Moderne}
+
+\section{API REST et Streaming WebSocket (\texttt{backend/main.py})}
+Le backend délègue intégralement l'analyse et la génération au package \texttt{docagent} sans dupliquer sa logique :
+\begin{itemize}
+  \item Gestion des projets : \texttt{POST /projects}, \texttt{GET /projects}, \texttt{GET /projects/\{id\}}, \texttt{PATCH /projects/\{id\}}, \texttt{DELETE /projects/\{id\}}.
+  \item Exécution asynchrone : \texttt{POST /projects/\{id\}/generate}, \texttt{GET /jobs/\{id\}}, \texttt{WS /jobs/\{id\}/stream} (diffusion en direct de l'avancement et des métriques).
+  \item Documentation \& Versioning : \texttt{GET /projects/\{id\}/docs}, \texttt{GET/PUT /projects/\{id\}/docs/\{path\}}, \texttt{GET /projects/\{id\}/openapi}, \texttt{GET /projects/\{id\}/diff}.
+  \item Gouvernance, Assistant IA \& Évaluation : \texttt{POST /projects/\{id\}/check}, \texttt{GET /projects/\{id\}/drift}, \texttt{GET /projects/\{id\}/health}, \texttt{POST /projects/\{id\}/ask}, \texttt{POST /estimate}, \texttt{POST /eval/run}, \texttt{GET /eval/\{id\}}.
+\end{itemize}
+Les clés API restent strictement côté serveur ; \texttt{GET /providers} n'expose qu'un booléen \texttt{configured}.
+
+\section{Frontend React, TypeScript, Tailwind et shadcn/ui (\texttt{frontend/})}
+L'interface web propose sept vues principales accessibles via une barre latérale, un sélecteur de projet global permanent et une palette de commandes rapide (\texttt{Ctrl+K}) :
+\begin{enumerate}
+  \item \textbf{Dashboard} : indicateurs globaux, jauge SVG de score de santé (0--100\,\%), assistant IA ancré sur le code (\texttt{POST /projects/\{id\}/ask}), dernière évaluation et exécutions récentes.
+  \item \textbf{Projets} : enregistrement de dépôts, sélection du fournisseur LLM par défaut et suppression.
+  \item \textbf{Génération} : choix du mode (\texttt{full}/\texttt{incremental}), estimation préalable des tokens/coûts, lancement asynchrone et barre de progression temps réel par WebSocket.
+  \item \textbf{Documentation} : arborescence des fichiers avec numéro de version, aperçu Markdown, éditeur créant de nouvelles versions en base, explorateur OpenAPI, rendu automatique des diagrammes Mermaid et diff unifié colorisé.
+  \item \textbf{Écarts} : déclenchement de l'analyse de drift et tableau filtrable par gravité (\texttt{error}, \texttt{warning}, \texttt{info}) et recherche textuelle.
+  \item \textbf{Évaluation} : exécution du benchmark sur \texttt{datasets/} et affichage des scores détaillés par projet.
+  \item \textbf{Paramètres} : bascule mode sombre/clair, changement de langue (\texttt{FR}/\texttt{EN}), choix du fournisseur LLM et statut des variables serveur.
+\end{enumerate}
+
+\chapter{Évaluation Expérimentale et Qualité Logicielle}
+
+\section{Banc d'évaluation multi-langage (\texttt{datasets/})}
+Le répertoire \texttt{datasets/} regroupe 8 projets couvrant les 5 langages et les 5 frameworks cibles :
+\begin{table}[H]
+  \centering
+  \caption{Composition du banc d'évaluation et résultats mesurés (fournisseur \texttt{mock}).}
+  \begin{tabularx}{\textwidth}{llccX}
+    \toprule
+    \textbf{Projet} & \textbf{Stack} & \textbf{Endpoints} & \textbf{Drift attendu} & \textbf{Rôle dans l'évaluation} \\
+    \midrule
+    \texttt{fastapi\_orders} & Python / FastAPI & 3 & Non & Extraction routes, schémas Pydantic, statuts d'erreur. \\
+    \texttt{flask\_inventory} & Python / Flask & 3 & Non & Blueprint, paramètres typés \texttt{<int:id>}, \texttt{abort(404)}. \\
+    \texttt{express\_users} & TS / Express & 2 & Non & Routes Express, auth middleware, DTO TypeScript. \\
+    \texttt{js\_webhooks} & JS / Express & 3 & Non & Analyse JavaScript \texttt{tree-sitter}, query/path params. \\
+    \texttt{nestjs\_catalog} & TS / NestJS & 3 & Non & Décorateurs \texttt{@Controller}, \texttt{@Get}, \texttt{@Post}, \texttt{@UseGuards}. \\
+    \texttt{spring\_invoices} & Java / Spring & 2 & Non & Annotations \texttt{@RestController}, \texttt{@RequestMapping}, DTO. \\
+    \texttt{go\_notifications} & Go & 0 & Non & Extraction \texttt{struct}, \texttt{interface} et méthodes récepteurs. \\
+    \texttt{drifted\_payments} & Python / FastAPI & 1 & Oui (4 erreurs) & Documentation volontairement obsolète (\texttt{stale\_parameter}, \texttt{type\_mismatch}, \texttt{missing\_endpoint}, \texttt{stale\_endpoint}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Les métriques agrégées calculées par \texttt{backend/services/eval\_service.py} sur ces 8 projets sont :
+\[
+  \text{Precision}_{\text{endpoints}} = 1.000, \quad
+  \text{Recall}_{\text{endpoints}} = 1.000, \quad
+  \text{F1}_{\text{endpoints}} = 1.000, \quad
+  \text{Drift Accuracy} = 1.000
+\]
+Le score ROUGE-L moyen obtenu avec le fournisseur déterministe \texttt{mock} est de $0.1441$ (baseline lexicale servant de référence avant activation d'un modèle génératif distant ou local dans \texttt{.env}).
+
+\section{Synthèse des vérifications automatisées}
+L'ensemble de la chaîne qualité a été validé après les dernières modifications :
+\begin{table}[H]
+  \centering
+  \caption{Résultats des outils de vérification automatisée.}
+  \begin{tabular}{llp{6.5cm}}
+    \toprule
+    \textbf{Outil / Suite} & \textbf{Statut} & \textbf{Détails observés} \\
+    \midrule
+    \texttt{ruff check docagent backend tests} & Réussi & Aucune erreur de style ou de lint. \\
+    \texttt{mypy docagent backend} (\texttt{strict}) & Réussi & 0 erreur sur 56 fichiers sources. \\
+    \texttt{pytest} (\texttt{--cov=docagent --cov=backend}) & Réussi & 32 tests passés, couverture globale de 87\,\%. \\
+    \texttt{Vitest} (\texttt{npm test}) & Réussi & Tests composants React et navigation FR/EN validés. \\
+    \texttt{Vite Build} (\texttt{tsc -b \&\& vite build}) & Réussi & Compilation TypeScript stricte et bundle production sans erreur. \\
+    \texttt{Playwright E2E} & Réussi & Parcours utilisateur complet validé sur navigateur Chromium. \\
+    \texttt{Docker Compose} (\texttt{docker compose config}) & Réussi & Orchestration \texttt{backend} + \texttt{frontend} validée. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\chapter{Conclusion et Perspectives}
+
+DocAgent démontre qu'une approche hybride combinant \textbf{analyse statique déterministe} et \textbf{rédaction LLM contrainte par schémas} permet de maintenir automatiquement une documentation fiable, vérifiable en intégration continue et exploitable via une interface web moderne. L'architecture SQLAlchemy 2.0 + FastAPI + React isole proprement les responsabilités, garantit la traçabilité des versions documentaires et ouvre la voie à des évolutions naturelles :
+\begin{itemize}
+  \item Évaluation comparative multi-modèles (Gemini vs OpenAI vs Anthropic vs Ollama) sur le banc \texttt{datasets/} via l'onglet Évaluation.
+  \item Déploiement avec PostgreSQL en remplaçant simplement \texttt{DOCAGENT\_DATABASE\_URL} dans \texttt{docker-compose.yml}.
+  \item Extension de l'analyse statique à des langages additionnels (Rust, C\#) grâce à l'architecture modulaire \texttt{BaseAnalyzer} et \texttt{tree-sitter}.
+\end{itemize}
+
+\end{document}

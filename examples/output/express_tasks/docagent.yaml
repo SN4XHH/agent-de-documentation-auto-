@@ -1,0 +1,7 @@
+language: fr
+project:
+  name: "Express Tasks API"
+  description: "API TypeScript Express de gestion de tâches"
+  version: "1.0.0"
+llm:
+  provider: mock

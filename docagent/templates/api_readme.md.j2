@@ -1,0 +1,72 @@
+# {{ title }}
+
+{{ intro }}
+
+{% if not endpoints %}
+*Aucun endpoint HTTP détecté.*
+{% else %}
+## {{ summary_heading }}
+
+| {{ col_method }} | {{ col_path }} | {{ col_handler }} | {{ col_auth }} | {{ col_summary }} |
+|---|---|---|---|---|
+{% for ep in endpoints -%}
+| `{{ ep.method }}` | `{{ ep.path }}` | `{{ ep.handler_name }}` | {{ "🔒" if ep.auth_required else "—" }} | {{ ep.summary or "—" }} |
+{% endfor %}
+
+---
+
+## {{ details_heading }}
+
+{% for ep in endpoints %}
+### `{{ ep.method }} {{ ep.path }}`
+
+- **Framework** : `{{ ep.framework }}`
+- **Handler** : `{{ ep.handler_name }}` (`{{ ep.module_path }}`)
+{% if ep.tags %}- **Tags** : {{ ep.tags | join(", ") }}{% endif %}
+{% if ep.description %}
+{{ ep.description }}
+{% elif ep.summary %}
+{{ ep.summary }}
+{% endif %}
+
+{% if ep.parameters %}
+#### {{ params_heading }}
+
+| Nom | Emplacement | Type | Requis | Description |
+|---|---|---|---|---|
+{% for p in ep.parameters -%}
+| `{{ p.name }}` | `{{ p.location or "query" }}` | `{{ p.type_annotation or "string" }}` | {{ "✅" if p.required else "❌" }} | {{ p.description or "—" }} |
+{% endfor %}
+{% endif %}
+
+{% if ep.request_example %}
+#### {{ req_example_heading }}
+
+```bash
+{{ ep.curl_example }}
+```
+
+```json
+{{ ep.request_example }}
+```
+{% else %}
+#### {{ req_example_heading }}
+
+```bash
+{{ ep.curl_example }}
+```
+{% endif %}
+
+#### {{ resp_example_heading }}
+
+{% for resp in ep.responses -%}
+- **HTTP {{ resp.status_code }}** — {{ resp.description }}{% if resp.schema_ref %} (`{{ resp.schema_ref }}`){% endif %}
+{% endfor %}
+
+```json
+{{ ep.response_example }}
+```
+
+---
+{% endfor %}
+{% endif %}

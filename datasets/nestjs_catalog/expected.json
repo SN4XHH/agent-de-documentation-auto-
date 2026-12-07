@@ -1,0 +1,13 @@
+{
+  "name": "nestjs_catalog",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "GET /catalog",
+    "GET /catalog/{id}",
+    "POST /catalog"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "src/catalog.controller.ts": "NestJS CatalogController exposing GET /catalog, GET /catalog/{id}, and authenticated POST /catalog."
+  }
+}

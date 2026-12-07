@@ -1,0 +1,13 @@
+{
+  "name": "flask_inventory",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "GET /inventory/items",
+    "GET /inventory/items/{item_id}",
+    "DELETE /inventory/items/{item_id}"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "app/routes.py": "Flask inventory blueprint exposing GET /inventory/items and GET/DELETE /inventory/items/{item_id}."
+  }
+}

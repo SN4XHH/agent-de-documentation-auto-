@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ project.project_name }} — DocAgent Portal</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #121933;
+      --bg-card: #161f3d;
+      --border: #26335c;
+      --text: #e6ecff;
+      --muted: #93a3c8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    aside {
+      width: 280px; background: var(--bg-elevated); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; gap: 18px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 0.91rem; font-weight: 500; transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); border-color: rgba(99, 102, 241, 0.45); color: #fff; }
+    .sidebar-meta {
+      margin-top: auto; font-size: 0.78rem; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 14px; line-height: 1.6;
+    }
+    main { flex: 1; padding: 28px 36px; max-width: 1380px; overflow-x: hidden; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .search-box, input, select, textarea {
+      background: #0d1326; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .search-box { width: 320px; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 9px 16px;
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      transition: opacity 0.15s ease; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #1e294f; border: 1px solid var(--border); color: var(--text); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .panel h2 { margin-top: 0; font-size: 1.15rem; margin-bottom: 14px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    code, pre { font-family: var(--mono); font-size: 0.82rem; }
+    pre {
+      background: #080c18; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .badge-GET { background: rgba(16,185,129,0.16); color: var(--green); }
+    .badge-POST { background: rgba(56,189,248,0.16); color: var(--blue); }
+    .badge-PUT, .badge-PATCH { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .badge-DELETE { background: rgba(239,68,68,0.16); color: var(--red); }
+    .badge-error { background: rgba(239,68,68,0.18); color: var(--red); }
+    .badge-warning { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .badge-info { background: rgba(56,189,248,0.18); color: var(--blue); }
+    .pill { background: var(--accent-soft); color: #c7d2fe; padding: 3px 9px; border-radius: 6px; font-size: 0.76rem; display: inline-block; }
+    .module-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: rgba(11,16,32,0.45); }
+    .module-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mermaid { background: #0d1326; border-radius: 10px; padding: 16px; overflow-x: auto; border: 1px solid var(--border); }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-btn {
+      background: #0d1326; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: 0.82rem;
+    }
+    .sub-btn.active { border-color: var(--accent); color: #fff; background: var(--accent-soft); }
+    details { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; background: rgba(8,12,24,0.6); }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .output-box {
+      background: #080c18; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-top: 12px; font-size: 0.9rem; line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-badge">D</div>
+      <div>
+        <div>DocAgent</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:400;">{{ project.project_name }}</div>
+      </div>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:6px;">
+      <button class="nav-btn active" onclick="showTab('agent', this)">{{ nav_agent }}</button>
+      <button class="nav-btn" onclick="showTab('overview', this)">{{ nav_overview }}</button>
+      <button class="nav-btn" onclick="showTab('modules', this)">{{ nav_modules }} ({{ project.modules | length }})</button>
+      <button class="nav-btn" onclick="showTab('api', this)">{{ nav_api }} ({{ project.endpoints | length }})</button>
+      <button class="nav-btn" onclick="showTab('arch', this)">{{ nav_arch }}</button>
+      <button class="nav-btn" onclick="showTab('llm', this)">{{ nav_llm }} ({{ prompts | length }})</button>
+      <button class="nav-btn" onclick="showTab('database', this)">{{ nav_db }} ({{ dataset_total }})</button>
+      <button class="nav-btn" onclick="showTab('drift', this)">{{ nav_drift }} ({{ drift.issues | length }})</button>
+    </nav>
+    <div class="sidebar-meta">
+      <div><strong>Provider:</strong> <code>{{ llm_meta.provider }}</code></div>
+      <div><strong>Model:</strong> <code>{{ llm_meta.model }}</code></div>
+      <div><strong>Commit:</strong> <code>{{ (project.commit_sha or "local")[:8] }}</code></div>
+      <div><strong>Dataset:</strong> <code>dataset.jsonl</code> ({{ dataset_total }})</div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>{{ project.project_name }}</h1>
+        <div class="subtitle">{{ subtitle }}</div>
+      </div>
+      <input class="search-box" id="globalSearch" type="search" placeholder="{{ search_placeholder }}" oninput="filterItems(this.value)" />
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">{{ kpi_modules }}</div><div class="kpi-val">{{ project.modules | length }}</div></div>
+      <div class="kpi"><div class="kpi-label">{{ kpi_symbols }}</div><div class="kpi-val">{{ total_symbols }}</div></div>
+      <div class="kpi"><div class="kpi-label">{{ kpi_endpoints }}</div><div class="kpi-val">{{ project.endpoints | length }}</div></div>
+      <div class="kpi"><div class="kpi-label">{{ kpi_schemas }}</div><div class="kpi-val">{{ project.schemas | length }}</div></div>
+      <div class="kpi"><div class="kpi-label">Dataset JSONL</div><div class="kpi-val" style="color:var(--blue)">{{ dataset_total }}</div></div>
+      <div class="kpi"><div class="kpi-label">LLM Cache</div><div class="kpi-val" style="color:var(--green)">{{ db_stats.counts.get('llm_cache', 0) }}</div></div>
+      <div class="kpi"><div class="kpi-label">{{ kpi_errors }}</div><div class="kpi-val" style="color:{{ 'var(--red)' if drift.error_count else 'var(--green)' }}">{{ drift.error_count }}</div></div>
+    </section>
+
+    <!-- TAB: AGENT & LLM CONSOLE -->
+    <div id="tab-agent" class="tab-view active">
+      <div class="panel">
+        <h2>Assistant LLM ancré sur le code &amp; la base SQLite</h2>
+        <p style="color:var(--muted);margin-top:0;">
+          Posez une question technique sur le dépôt : DocAgent interroge la vraie base <code>docagent.db</code> (modules, symboles, endpoints, schémas) puis génère une réponse JSON structurée via <code>qa_v1.md</code> sans hallucination.
+        </p>
+        <div class="form-row">
+          <select id="askProvider">
+            <option value="{{ llm_meta.provider }}">{{ llm_meta.provider }} (config)</option>
+            <option value="mock">mock (offline déterministe)</option>
+            <option value="gemini">gemini</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+            <option value="ollama">ollama (local)</option>
+          </select>
+          <select id="askLang">
+            <option value="fr" {% if lang == 'fr' %}selected{% endif %}>Français (fr)</option>
+            <option value="en" {% if lang == 'en' %}selected{% endif %}>English (en)</option>
+          </select>
+          <input id="askInput" type="text" style="flex:1;min-width:260px;" placeholder="Ex: Quels modules ou endpoints sont indexés dans ce projet ?" value="Quels sont les principaux modules, schémas et endpoints de ce projet ?" />
+          <button class="btn" onclick="askAgent()">Interroger le LLM</button>
+        </div>
+        <div id="askResult" class="output-box" style="display:none;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Exécuter l'agent de documentation en direct</h2>
+        <div class="form-row">
+          <select id="runMode">
+            <option value="full">Mode Complet (--full)</option>
+            <option value="incremental">Mode Incrémental Git (--incremental)</option>
+          </select>
+          <select id="runProvider">
+            <option value="mock">mock (offline déterministe)</option>
+            <option value="gemini">gemini</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+            <option value="ollama">ollama</option>
+          </select>
+          <button class="btn" onclick="runGenerate()">Régénérer toute la documentation + SQLite + Dataset</button>
+          <button class="btn btn-secondary" onclick="runCheck()">Lancer Drift Check</button>
+        </div>
+        <div id="runResult" class="output-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div id="tab-overview" class="tab-view">
+      <div class="panel">
+        <h2>{{ heading_layers }}</h2>
+        <table>
+          <thead><tr><th>Layer</th><th>Modules</th><th>Files</th></tr></thead>
+          <tbody>
+            {% for layer, paths in project.layers.items() %}
+            <tr>
+              <td><span class="pill">{{ layer.value }}</span></td>
+              <td>{{ paths | length }}</td>
+              <td>{% for p in paths %}<code>{{ p }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>{{ heading_schemas }}</h2>
+        {% if not project.schemas %}
+        <p style="color:var(--muted);">No data schemas extracted.</p>
+        {% else %}
+        <table>
+          <thead><tr><th>Name</th><th>Kind</th><th>Module</th><th>Fields</th></tr></thead>
+          <tbody>
+            {% for name, sc in project.schemas.items() %}
+            <tr class="searchable">
+              <td><code>{{ name }}</code></td>
+              <td><span class="pill">{{ sc.kind }}</span></td>
+              <td><code>{{ sc.module_path }}</code></td>
+              <td>{% for f in sc.fields %}<code>{{ f.name }}: {{ f.type_annotation or 'Any' }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="tab-modules" class="tab-view">
+      <div class="panel">
+        <h2>{{ nav_modules }}</h2>
+        {% for mod in project.modules %}
+        <div class="module-card searchable">
+          <div class="module-head">
+            <div>
+              <strong><code>{{ mod.path }}</code></strong>
+              <span class="pill">{{ mod.language.value }}</span>
+              <span class="pill">{{ mod.layer.value }}</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.82rem;">{{ mod.lines_of_code }} LOC · {{ mod.symbols | length }} symbol(s)</div>
+          </div>
+          {% if mod.docstring %}<p style="color:var(--muted);margin:8px 0;">{{ mod.docstring }}</p>{% endif %}
+          {% if mod.symbols %}
+          <table style="margin-top:8px;">
+            <thead><tr><th>Symbol</th><th>Kind</th><th>Signature</th></tr></thead>
+            <tbody>
+              {% for sym in mod.symbols %}
+              <tr>
+                <td><code>{{ sym.qualified_name }}</code></td>
+                <td>{{ sym.kind.value }}</td>
+                <td><code>{{ sym.signature }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="tab-api" class="tab-view">
+      <div class="panel">
+        <h2>OpenAPI 3.1 Endpoints</h2>
+        {% if not project.endpoints %}
+        <p style="color:var(--muted);">No HTTP endpoints detected.</p>
+        {% else %}
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>Framework</th><th>Handler</th><th>Request Schema</th><th>Auth</th></tr></thead>
+          <tbody>
+            {% for ep in project.endpoints %}
+            <tr class="searchable">
+              <td><span class="badge badge-{{ ep.method.value }}">{{ ep.method.value }}</span></td>
+              <td><code>{{ ep.path }}</code></td>
+              <td>{{ ep.framework.value }}</td>
+              <td><code>{{ ep.handler_name }}</code></td>
+              <td><code>{{ ep.request_body_schema or '—' }}</code></td>
+              <td>{{ '🔒' if ep.auth_required else '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="tab-arch" class="tab-view">
+      <div class="panel">
+        <h2>Component Architecture</h2>
+        <div class="mermaid">{{ component_mermaid }}</div>
+      </div>
+      <div class="panel">
+        <h2>Request Sequence Flow</h2>
+        <div class="mermaid">{{ sequence_mermaid }}</div>
+      </div>
+      {% if er_mermaid %}
+      <div class="panel">
+        <h2>Data Schema ER Diagram</h2>
+        <div class="mermaid">{{ er_mermaid }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div id="tab-llm" class="tab-view">
+      <div class="panel">
+        <h2>Configuration &amp; Estimation LLM</h2>
+        <table>
+          <thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead>
+          <tbody>
+            <tr><td>Fournisseur actif (<code>provider</code>)</td><td><span class="pill">{{ llm_meta.provider }}</span></td></tr>
+            <tr><td>Modèle (<code>model</code>)</td><td><code>{{ llm_meta.model }}</code></td></tr>
+            <tr><td>Température (déterminisme)</td><td><code>{{ llm_meta.temperature }}</code></td></tr>
+            <tr><td>Plafond tokens / lot</td><td><code>{{ llm_meta.max_tokens_per_batch }}</code></td></tr>
+            <tr><td>Retries JSON structuré</td><td><code>{{ llm_meta.max_retries }}</code></td></tr>
+            {% if cost_estimate %}
+            <tr><td>Tokens estimés (in / out)</td><td><code>{{ cost_estimate.estimated_input_tokens }} / {{ cost_estimate.estimated_output_tokens }}</code></td></tr>
+            <tr><td>Coût estimé (USD)</td><td><code>${{ "%.6f"|format(cost_estimate.estimated_cost_usd) }}</code></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Prompts versionnés (<code>docagent/llm/prompts/*.md</code>)</h2>
+        <div class="sub-tabs">
+          {% for pname in prompts %}
+          <button class="sub-btn {% if loop.first %}active{% endif %}" onclick="showPrompt('{{ pname }}', this)">{{ pname }}</button>
+          {% endfor %}
+        </div>
+        {% for pname, ptext in prompts.items() %}
+        <pre id="prompt-{{ pname }}" class="prompt-pane" style="display:{{ 'block' if loop.first else 'none' }};">{{ ptext }}</pre>
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>Sorties LLM structurées en cache (<code>llm_cache</code> — {{ llm_drafts | length }} affichées)</h2>
+        {% if not llm_drafts %}
+        <p style="color:var(--muted);">Aucune sortie LLM en cache.</p>
+        {% else %}
+        {% for item in llm_drafts %}
+        <details class="searchable">
+          <summary><code>{{ item.sha256[:12] }}</code> · {{ item.provider }} / <code>{{ item.model }}</code> · lang=<code>{{ item.lang }}</code></summary>
+          <pre>{{ item.draft_json }}</pre>
+        </details>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="tab-database" class="tab-view">
+      <div class="panel">
+        <h2>Console SQL en direct sur <code>docs/.docagent/docagent.db</code></h2>
+        <div class="sub-tabs">
+          <button class="sub-btn" onclick="setSql('SELECT path, language, layer, lines_of_code FROM modules ORDER BY lines_of_code DESC LIMIT 20')">Top modules par LOC</button>
+          <button class="sub-btn" onclick="setSql('SELECT module_path, qualified_name, kind, signature FROM symbols WHERE visibility = \'public\' LIMIT 25')">Symboles publics</button>
+          <button class="sub-btn" onclick="setSql('SELECT method, path, framework, handler_name, auth_required FROM endpoints')">Tous les endpoints</button>
+          <button class="sub-btn" onclick="setSql('SELECT name, module_path, kind FROM schemas ORDER BY name')">Tous les schémas</button>
+          <button class="sub-btn" onclick="setSql('SELECT mode, provider, model, modules_processed, cache_hits, llm_calls, tokens_used, created_at FROM generation_runs ORDER BY id DESC')">Historique des runs</button>
+        </div>
+        <div class="form-row">
+          <textarea id="sqlInput" rows="2" style="flex:1;font-family:var(--mono);">SELECT path, language, layer, lines_of_code FROM modules ORDER BY lines_of_code DESC LIMIT 15</textarea>
+          <button class="btn" onclick="runSql()">Exécuter SQL</button>
+        </div>
+        <div id="sqlResult" class="output-box" style="display:none;overflow-x:auto;"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Dataset d'entraînement &amp; évaluation (<code>dataset.jsonl</code> — {{ dataset_total }} exemples)</h2>
+          <a class="btn btn-secondary" href="/api/dataset/download">Télécharger dataset.jsonl</a>
+        </div>
+        <div style="margin-top:14px;">
+          {% if not dataset_samples %}
+          <p style="color:var(--muted);">Aucun échantillon JSONL exporté.</p>
+          {% else %}
+          {% for sample in dataset_samples %}
+          <details class="searchable">
+            <summary><span class="pill">{{ sample.task }}</span> <code>{{ sample.id }}</code> · {{ sample.provider }} / <code>{{ sample.model }}</code></summary>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Input IR Prompt</strong></p>
+            <pre>{{ sample.user_input[:1400] }}{% if sample.user_input | length > 1400 %}...{% endif %}</pre>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Structured JSON Output</strong></p>
+            <pre>{{ sample.assistant_output }}</pre>
+          </details>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Aperçu des tables SQLite</h2>
+        <div class="sub-tabs">
+          {% for tbl in table_previews %}
+          <button class="sub-btn {% if loop.first %}active{% endif %}" onclick="showDbTable('{{ tbl }}', this)">{{ tbl }} ({{ table_previews[tbl] | length }})</button>
+          {% endfor %}
+        </div>
+        {% for tbl, rows in table_previews.items() %}
+        <div id="dbtbl-{{ tbl }}" class="dbtbl-pane" style="display:{{ 'block' if loop.first else 'none' }};overflow-x:auto;">
+          {% if not rows %}
+          <p style="color:var(--muted);">Table vide.</p>
+          {% else %}
+          <table>
+            <thead><tr>{% for col in rows[0].keys() %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in rows %}
+              <tr class="searchable">{% for val in row.values() %}<td><code>{{ val }}</code></td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>Schéma relationnel SQLite (<code>docs/.docagent/schema.sql</code>)</h2>
+        <pre>{{ schema_sql }}</pre>
+      </div>
+    </div>
+
+    <div id="tab-drift" class="tab-view">
+      <div class="panel">
+        <h2>Drift Report</h2>
+        {% if not drift.issues %}
+        <p style="color:var(--green);">No documentation drift detected.</p>
+        {% else %}
+        <table>
+          <thead><tr><th>Severity</th><th>Category</th><th>Target</th><th>Message</th></tr></thead>
+          <tbody>
+            {% for issue in drift.issues %}
+            <tr class="searchable">
+              <td><span class="badge badge-{{ issue.severity }}">{{ issue.severity }}</span></td>
+              <td><code>{{ issue.category.value }}</code></td>
+              <td><code>{{ issue.target }}</code></td>
+              <td>{{ issue.message }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function showPrompt(name, btn) {
+      document.querySelectorAll('.prompt-pane').forEach(el => el.style.display = 'none');
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('prompt-' + name).style.display = 'block';
+      btn.classList.add('active');
+    }
+    function showDbTable(name, btn) {
+      document.querySelectorAll('.dbtbl-pane').forEach(el => el.style.display = 'none');
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('dbtbl-' + name).style.display = 'block';
+      btn.classList.add('active');
+    }
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.searchable').forEach(el => {
+        el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+    function setSql(sql) {
+      document.getElementById('sqlInput').value = sql;
+      runSql();
+    }
+    async function runSql() {
+      const box = document.getElementById('sqlResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Exécution SQL...';
+      try {
+        const res = await fetch('/api/sql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql: document.getElementById('sqlInput').value })
+        });
+        const data = await res.json();
+        if (data.error) { box.innerHTML = `<span style="color:var(--red)">${data.error}</span>`; return; }
+        let html = `<table><thead><tr>${data.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+        for (const r of data.rows) {
+          html += `<tr>${r.map(v => `<td><code>${v === null ? 'NULL' : String(v)}</code></td>`).join('')}</tr>`;
+        }
+        html += `</tbody></table><div style="color:var(--muted);margin-top:8px;font-size:0.8rem;">${data.rows.length} ligne(s)</div>`;
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur réseau (lancez via <code>docagent ui</code>) : ${err}</span>`;
+      }
+    }
+    async function askAgent() {
+      const box = document.getElementById('askResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Interrogation du LLM en cours...';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: document.getElementById('askInput').value,
+            provider: document.getElementById('askProvider').value,
+            lang: document.getElementById('askLang').value
+          })
+        });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `
+          <div><strong>Réponse (${d.provider} / ${d.model}, confiance: ${d.confidence}, tokens: ${d.tokens}) :</strong></div>
+          <p>${d.answer}</p>
+          <div style="font-size:0.82rem;color:var(--muted);">
+            <strong>Modules cités :</strong> ${(d.cited_modules || []).map(m => `<code>${m}</code>`).join(', ') || '—'}<br/>
+            <strong>Symboles cités :</strong> ${(d.cited_symbols || []).map(s => `<code>${s}</code>`).join(', ') || '—'}
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+    async function runGenerate() {
+      const box = document.getElementById('runResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Analyse statique & génération en cours...';
+      try {
+        const res = await fetch('/api/run/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: document.getElementById('runMode').value,
+            provider: document.getElementById('runProvider').value
+          })
+        });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `✅ Terminé : <strong>${d.modules}</strong> modules, <strong>${d.endpoints}</strong> endpoints, <strong>${d.schemas}</strong> schémas, <strong>${d.cache_hits}</strong> cache hits, <strong>${d.llm_calls}</strong> appels LLM (${d.tokens_used} tokens). <button class="btn btn-secondary" onclick="location.reload()">Actualiser la page</button>`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+    async function runCheck() {
+      const box = document.getElementById('runResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Vérification drift en cours...';
+      try {
+        const res = await fetch('/api/run/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `Drift Check : <strong>${d.error_count}</strong> erreur(s), <strong>${d.warning_count}</strong> warning(s), <strong>${d.info_count}</strong> info(s).`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+  </script>
+</body>
+</html>

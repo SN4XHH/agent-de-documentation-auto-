@@ -1,0 +1,14 @@
+{
+  "name": "fastapi_orders",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "GET /orders",
+    "POST /orders",
+    "GET /orders/{order_id}"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "app/models.py": "Pydantic models OrderCreate and OrderOut defining customer order payloads and responses.",
+    "app/routes.py": "FastAPI order management endpoints to list, create, and fetch orders by ID."
+  }
+}

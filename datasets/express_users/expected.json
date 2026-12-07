@@ -1,0 +1,13 @@
+{
+  "name": "express_users",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "GET /users",
+    "POST /users"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "src/types.ts": "TypeScript interfaces CreateUserDto and UserDto representing user payloads.",
+    "src/routes.ts": "Express router exposing GET /users and authenticated POST /users endpoints."
+  }
+}

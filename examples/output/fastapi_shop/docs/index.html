@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastAPI Shop (Demo) — DocAgent Portal</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #121933;
+      --bg-card: #161f3d;
+      --border: #26335c;
+      --text: #e6ecff;
+      --muted: #93a3c8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    aside {
+      width: 280px; background: var(--bg-elevated); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; gap: 18px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--blue));
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 0.91rem; font-weight: 500; transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); border-color: rgba(99, 102, 241, 0.45); color: #fff; }
+    .sidebar-meta {
+      margin-top: auto; font-size: 0.78rem; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 14px; line-height: 1.6;
+    }
+    main { flex: 1; padding: 28px 36px; max-width: 1380px; overflow-x: hidden; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .search-box, input, select, textarea {
+      background: #0d1326; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .search-box { width: 320px; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 9px 16px;
+      border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      transition: opacity 0.15s ease; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: #1e294f; border: 1px solid var(--border); color: var(--text); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 17px; }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .panel h2 { margin-top: 0; font-size: 1.15rem; margin-bottom: 14px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    code, pre { font-family: var(--mono); font-size: 0.82rem; }
+    pre {
+      background: #080c18; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; overflow-x: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .badge-GET { background: rgba(16,185,129,0.16); color: var(--green); }
+    .badge-POST { background: rgba(56,189,248,0.16); color: var(--blue); }
+    .badge-PUT, .badge-PATCH { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .badge-DELETE { background: rgba(239,68,68,0.16); color: var(--red); }
+    .badge-error { background: rgba(239,68,68,0.18); color: var(--red); }
+    .badge-warning { background: rgba(245,158,11,0.18); color: var(--amber); }
+    .badge-info { background: rgba(56,189,248,0.18); color: var(--blue); }
+    .pill { background: var(--accent-soft); color: #c7d2fe; padding: 3px 9px; border-radius: 6px; font-size: 0.76rem; display: inline-block; }
+    .module-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: rgba(11,16,32,0.45); }
+    .module-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mermaid { background: #0d1326; border-radius: 10px; padding: 16px; overflow-x: auto; border: 1px solid var(--border); }
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-btn {
+      background: #0d1326; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: 0.82rem;
+    }
+    .sub-btn.active { border-color: var(--accent); color: #fff; background: var(--accent-soft); }
+    details { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; background: rgba(8,12,24,0.6); }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .output-box {
+      background: #080c18; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-top: 12px; font-size: 0.9rem; line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-badge">D</div>
+      <div>
+        <div>DocAgent</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:400;">FastAPI Shop (Demo)</div>
+      </div>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:6px;">
+      <button class="nav-btn active" onclick="showTab('agent', this)">Console Agent &amp; LLM</button>
+      <button class="nav-btn" onclick="showTab('overview', this)">Vue d&#39;ensemble</button>
+      <button class="nav-btn" onclick="showTab('modules', this)">Modules (3)</button>
+      <button class="nav-btn" onclick="showTab('api', this)">API OpenAPI (3)</button>
+      <button class="nav-btn" onclick="showTab('arch', this)">Architecture</button>
+      <button class="nav-btn" onclick="showTab('llm', this)">Prompts &amp; Cache LLM (5)</button>
+      <button class="nav-btn" onclick="showTab('database', this)">Base SQLite &amp; Dataset (3)</button>
+      <button class="nav-btn" onclick="showTab('drift', this)">Écarts (Drift) (10)</button>
+    </nav>
+    <div class="sidebar-meta">
+      <div><strong>Provider:</strong> <code>mock</code></div>
+      <div><strong>Model:</strong> <code>mock-deterministic</code></div>
+      <div><strong>Commit:</strong> <code>52c2d0b8</code></div>
+      <div><strong>Dataset:</strong> <code>dataset.jsonl</code> (3)</div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>FastAPI Shop (Demo)</h1>
+        <div class="subtitle">Agent de documentation autonome — IR statique, Assistant LLM, SQLite SQL, Dataset JSONL, OpenAPI 3.1 &amp; Mermaid</div>
+      </div>
+      <input class="search-box" id="globalSearch" type="search" placeholder="Filtrer modules, API, schémas, dataset..." oninput="filterItems(this.value)" />
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Modules</div><div class="kpi-val">3</div></div>
+      <div class="kpi"><div class="kpi-label">Symboles</div><div class="kpi-val">19</div></div>
+      <div class="kpi"><div class="kpi-label">Endpoints</div><div class="kpi-val">3</div></div>
+      <div class="kpi"><div class="kpi-label">Schémas</div><div class="kpi-val">2</div></div>
+      <div class="kpi"><div class="kpi-label">Dataset JSONL</div><div class="kpi-val" style="color:var(--blue)">3</div></div>
+      <div class="kpi"><div class="kpi-label">LLM Cache</div><div class="kpi-val" style="color:var(--green)">3</div></div>
+      <div class="kpi"><div class="kpi-label">Erreurs Drift</div><div class="kpi-val" style="color:var(--green)">0</div></div>
+    </section>
+
+    <!-- TAB: AGENT & LLM CONSOLE -->
+    <div id="tab-agent" class="tab-view active">
+      <div class="panel">
+        <h2>Assistant LLM ancré sur le code &amp; la base SQLite</h2>
+        <p style="color:var(--muted);margin-top:0;">
+          Posez une question technique sur le dépôt : DocAgent interroge la vraie base <code>docagent.db</code> (modules, symboles, endpoints, schémas) puis génère une réponse JSON structurée via <code>qa_v1.md</code> sans hallucination.
+        </p>
+        <div class="form-row">
+          <select id="askProvider">
+            <option value="mock">mock (config)</option>
+            <option value="mock">mock (offline déterministe)</option>
+            <option value="gemini">gemini</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+            <option value="ollama">ollama (local)</option>
+          </select>
+          <select id="askLang">
+            <option value="fr" selected>Français (fr)</option>
+            <option value="en" >English (en)</option>
+          </select>
+          <input id="askInput" type="text" style="flex:1;min-width:260px;" placeholder="Ex: Quels modules ou endpoints sont indexés dans ce projet ?" value="Quels sont les principaux modules, schémas et endpoints de ce projet ?" />
+          <button class="btn" onclick="askAgent()">Interroger le LLM</button>
+        </div>
+        <div id="askResult" class="output-box" style="display:none;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Exécuter l'agent de documentation en direct</h2>
+        <div class="form-row">
+          <select id="runMode">
+            <option value="full">Mode Complet (--full)</option>
+            <option value="incremental">Mode Incrémental Git (--incremental)</option>
+          </select>
+          <select id="runProvider">
+            <option value="mock">mock (offline déterministe)</option>
+            <option value="gemini">gemini</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+            <option value="ollama">ollama</option>
+          </select>
+          <button class="btn" onclick="runGenerate()">Régénérer toute la documentation + SQLite + Dataset</button>
+          <button class="btn btn-secondary" onclick="runCheck()">Lancer Drift Check</button>
+        </div>
+        <div id="runResult" class="output-box" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div id="tab-overview" class="tab-view">
+      <div class="panel">
+        <h2>Couches architecturales</h2>
+        <table>
+          <thead><tr><th>Layer</th><th>Modules</th><th>Files</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td><span class="pill">api</span></td>
+              <td>1</td>
+              <td><code>app/api/routes.py</code></td>
+            </tr>
+            
+            <tr>
+              <td><span class="pill">domain</span></td>
+              <td>1</td>
+              <td><code>app/models/schemas.py</code></td>
+            </tr>
+            
+            <tr>
+              <td><span class="pill">service</span></td>
+              <td>1</td>
+              <td><code>app/services/catalog.py</code></td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Schémas &amp; Modèles</h2>
+        
+        <table>
+          <thead><tr><th>Name</th><th>Kind</th><th>Module</th><th>Fields</th></tr></thead>
+          <tbody>
+            
+            <tr class="searchable">
+              <td><code>ProductCreate</code></td>
+              <td><span class="pill">pydantic</span></td>
+              <td><code>app/models/schemas.py</code></td>
+              <td><code>sku: str</code>, <code>title: str</code>, <code>price: float</code>, <code>in_stock: bool</code></td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><code>ProductOut</code></td>
+              <td><span class="pill">pydantic</span></td>
+              <td><code>app/models/schemas.py</code></td>
+              <td><code>id: int</code>, <code>sku: str</code>, <code>title: str</code>, <code>price: float</code>, <code>in_stock: bool</code>, <code>category: str | None</code></td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+      </div>
+    </div>
+
+    <div id="tab-modules" class="tab-view">
+      <div class="panel">
+        <h2>Modules</h2>
+        
+        <div class="module-card searchable">
+          <div class="module-head">
+            <div>
+              <strong><code>app/api/routes.py</code></strong>
+              <span class="pill">python</span>
+              <span class="pill">api</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.82rem;">38 LOC · 4 symbol(s)</div>
+          </div>
+          <p style="color:var(--muted);margin:8px 0;">FastAPI HTTP endpoints for FastAPI Shop.</p>
+          
+          <table style="margin-top:8px;">
+            <thead><tr><th>Symbol</th><th>Kind</th><th>Signature</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>get_current_admin</code></td>
+                <td>function</td>
+                <td><code>def get_current_admin() -&gt; str</code></td>
+              </tr>
+              
+              <tr>
+                <td><code>list_products</code></td>
+                <td>function</td>
+                <td><code>async def list_products(in_stock: bool = False) -&gt; list[ProductOut]</code></td>
+              </tr>
+              
+              <tr>
+                <td><code>create_product</code></td>
+                <td>function</td>
+                <td><code>async def create_product(payload: ProductCreate, admin: str = Depends(get_current_admin)) -&gt; ProductOut</code></td>
+              </tr>
+              
+              <tr>
+                <td><code>get_product</code></td>
+                <td>function</td>
+                <td><code>async def get_product(product_id: int) -&gt; ProductOut</code></td>
+              </tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="module-card searchable">
+          <div class="module-head">
+            <div>
+              <strong><code>app/models/schemas.py</code></strong>
+              <span class="pill">python</span>
+              <span class="pill">domain</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.82rem;">25 LOC · 2 symbol(s)</div>
+          </div>
+          <p style="color:var(--muted);margin:8px 0;">Domain Pydantic schemas for FastAPI Shop.</p>
+          
+          <table style="margin-top:8px;">
+            <thead><tr><th>Symbol</th><th>Kind</th><th>Signature</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>ProductCreate</code></td>
+                <td>class</td>
+                <td><code>class ProductCreate(BaseModel)</code></td>
+              </tr>
+              
+              <tr>
+                <td><code>ProductOut</code></td>
+                <td>class</td>
+                <td><code>class ProductOut(BaseModel)</code></td>
+              </tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div class="module-card searchable">
+          <div class="module-head">
+            <div>
+              <strong><code>app/services/catalog.py</code></strong>
+              <span class="pill">python</span>
+              <span class="pill">service</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.82rem;">23 LOC · 1 symbol(s)</div>
+          </div>
+          <p style="color:var(--muted);margin:8px 0;">Catalog business service.</p>
+          
+          <table style="margin-top:8px;">
+            <thead><tr><th>Symbol</th><th>Kind</th><th>Signature</th></tr></thead>
+            <tbody>
+              
+              <tr>
+                <td><code>CatalogService</code></td>
+                <td>class</td>
+                <td><code>class CatalogService</code></td>
+              </tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+      </div>
+    </div>
+
+    <div id="tab-api" class="tab-view">
+      <div class="panel">
+        <h2>OpenAPI 3.1 Endpoints</h2>
+        
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>Framework</th><th>Handler</th><th>Request Schema</th><th>Auth</th></tr></thead>
+          <tbody>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-GET">GET</span></td>
+              <td><code>/products</code></td>
+              <td>fastapi</td>
+              <td><code>list_products</code></td>
+              <td><code>—</code></td>
+              <td>—</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-POST">POST</span></td>
+              <td><code>/products</code></td>
+              <td>fastapi</td>
+              <td><code>create_product</code></td>
+              <td><code>ProductCreate</code></td>
+              <td>—</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-GET">GET</span></td>
+              <td><code>/products/{product_id}</code></td>
+              <td>fastapi</td>
+              <td><code>get_product</code></td>
+              <td><code>—</code></td>
+              <td>—</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+      </div>
+    </div>
+
+    <div id="tab-arch" class="tab-view">
+      <div class="panel">
+        <h2>Component Architecture</h2>
+        <div class="mermaid">flowchart TD
+  subgraph layer_api[&#34;Layer: api&#34;]
+    app_api_routes_py[&#34;app/api/routes.py&#34;]
+  end
+  subgraph layer_domain[&#34;Layer: domain&#34;]
+    app_models_schemas_py[&#34;app/models/schemas.py&#34;]
+  end
+  subgraph layer_service[&#34;Layer: service&#34;]
+    app_services_catalog_py[&#34;app/services/catalog.py&#34;]
+  end
+  app_api_routes_py --&gt; app_models_schemas_py
+  app_api_routes_py --&gt; app_services_catalog_py
+  app_services_catalog_py --&gt; app_models_schemas_py</div>
+      </div>
+      <div class="panel">
+        <h2>Request Sequence Flow</h2>
+        <div class="mermaid">sequenceDiagram
+  actor Client
+  participant API as API Layer
+  participant Service as Service Layer
+  participant Data as Data / Domain Layer
+  Client-&gt;&gt;API: GET /products
+  API-&gt;&gt;Service: Validate &amp; dispatch
+  Service-&gt;&gt;Data: Load / persist entities
+  Data--&gt;&gt;Service: Domain model / result
+  Service--&gt;&gt;API: DTO / response payload
+  API--&gt;&gt;Client: HTTP 200 / JSON</div>
+      </div>
+      
+      <div class="panel">
+        <h2>Data Schema ER Diagram</h2>
+        <div class="mermaid">erDiagram
+  ProductCreate {
+    str sku
+    str title
+    float price
+    bool in_stock
+  }
+  ProductOut {
+    int id
+    str sku
+    str title
+    float price
+    bool in_stock
+    str___None category
+  }</div>
+      </div>
+      
+    </div>
+
+    <div id="tab-llm" class="tab-view">
+      <div class="panel">
+        <h2>Configuration &amp; Estimation LLM</h2>
+        <table>
+          <thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead>
+          <tbody>
+            <tr><td>Fournisseur actif (<code>provider</code>)</td><td><span class="pill">mock</span></td></tr>
+            <tr><td>Modèle (<code>model</code>)</td><td><code>mock-deterministic</code></td></tr>
+            <tr><td>Température (déterminisme)</td><td><code>0.0</code></td></tr>
+            <tr><td>Plafond tokens / lot</td><td><code>6000</code></td></tr>
+            <tr><td>Retries JSON structuré</td><td><code>3</code></td></tr>
+            
+            <tr><td>Tokens estimés (in / out)</td><td><code>1200 / 540</code></td></tr>
+            <tr><td>Coût estimé (USD)</td><td><code>$0.000000</code></td></tr>
+            
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Prompts versionnés (<code>docagent/llm/prompts/*.md</code>)</h2>
+        <div class="sub-tabs">
+          
+          <button class="sub-btn active" onclick="showPrompt('module_doc_v1', this)">module_doc_v1</button>
+          
+          <button class="sub-btn " onclick="showPrompt('api_enrich_v1', this)">api_enrich_v1</button>
+          
+          <button class="sub-btn " onclick="showPrompt('architecture_v1', this)">architecture_v1</button>
+          
+          <button class="sub-btn " onclick="showPrompt('readme_v1', this)">readme_v1</button>
+          
+          <button class="sub-btn " onclick="showPrompt('qa_v1', this)">qa_v1</button>
+          
+        </div>
+        
+        <pre id="prompt-module_doc_v1" class="prompt-pane" style="display:block;"># Prompt Version: module_doc_v1
+# Role
+You are a senior staff software engineer writing precise, developer-grade technical documentation strictly grounded in static Intermediate Representation (IR) data.
+
+# Strict Grounding Rules (Zero Hallucination)
+1. **NEVER** invent symbols, parameters, return types, exceptions, side effects, endpoints, or dependencies that are not explicitly present in the provided IR JSON.
+2. Every `symbol_id` in your output MUST exactly match a `symbol.id` from the input IR.
+3. Every key in `parameter_notes` MUST exactly match an existing parameter name of that symbol.
+4. Respect existing docstrings and comments as authoritative facts, refining clarity without altering meaning.
+5. Output **ONLY** valid JSON conforming to the target schema. Do not include markdown prose outside the JSON object.
+6. Write all natural-language text in the requested target language (`fr` = French, `en` = English).
+
+# Output JSON Schema
+```json
+{
+  &#34;module_path&#34;: &#34;string (exact ModuleIR.path)&#34;,
+  &#34;overview&#34;: &#34;string (2-4 sentences explaining the module&#39;s purpose and layer role)&#34;,
+  &#34;key_concepts&#34;: [&#34;string&#34;],
+  &#34;symbols&#34;: [
+    {
+      &#34;symbol_id&#34;: &#34;string (exact SymbolIR.id)&#34;,
+      &#34;summary&#34;: &#34;string (1-2 crisp sentences)&#34;,
+      &#34;usage_notes&#34;: &#34;string (optional preconditions, edge cases, or return behavior)&#34;,
+      &#34;parameter_notes&#34;: {
+        &#34;param_name&#34;: &#34;string (concise role of this parameter)&#34;
+      }
+    }
+  ]
+}
+```
+
+# Few-Shot Example (lang=fr)
+Input snippet: `ModuleIR(path=&#34;app/services/billing.py&#34;, symbols=[SymbolIR(id=&#34;app/services/billing.py::calculate_tax&#34;, name=&#34;calculate_tax&#34;, parameters=[amount: float, rate: float])])`
+Output:
+```json
+{
+  &#34;module_path&#34;: &#34;app/services/billing.py&#34;,
+  &#34;overview&#34;: &#34;Ce module implémente la logique métier de facturation dans la couche service. Il centralise les calculs de taxes appliqués aux montants hors taxes.&#34;,
+  &#34;key_concepts&#34;: [&#34;Calcul de TVA&#34;, &#34;Règles de facturation déterministes&#34;],
+  &#34;symbols&#34;: [
+    {
+      &#34;symbol_id&#34;: &#34;app/services/billing.py::calculate_tax&#34;,
+      &#34;summary&#34;: &#34;Calcule le montant de taxe applicable à partir d&#39;un montant de base et d&#39;un taux.&#34;,
+      &#34;usage_notes&#34;: &#34;Retourne une valeur flottante correspondant au montant de taxe calculé.&#34;,
+      &#34;parameter_notes&#34;: {
+        &#34;amount&#34;: &#34;Montant hors taxe servant de base au calcul.&#34;,
+        &#34;rate&#34;: &#34;Taux de taxe décimal appliqué au montant.&#34;
+      }
+    }
+  ]
+}
+```
+</pre>
+        
+        <pre id="prompt-api_enrich_v1" class="prompt-pane" style="display:none;"># Prompt Version: api_enrich_v1
+# Role
+You are a senior API architect writing clear, accurate endpoint descriptions strictly from extracted static route metadata (`EndpointIR`).
+
+# Strict Grounding Rules
+1. NEVER invent query parameters, headers, status codes, authentication rules, or payload fields not present in the input IR.
+2. Keep `endpoint_id` identical to the input `EndpointIR.id` (e.g. `&#34;POST /users&#34;`).
+3. Write in the requested language (`fr` or `en`).
+4. Output **ONLY** valid JSON matching the schema below.
+
+# Output JSON Schema
+```json
+{
+  &#34;endpoints&#34;: [
+    {
+      &#34;endpoint_id&#34;: &#34;string (exact EndpointIR.id)&#34;,
+      &#34;summary&#34;: &#34;string (short 5-10 word action title)&#34;,
+      &#34;description&#34;: &#34;string (1-3 sentences explaining behavior, inputs, auth, and error cases present in IR)&#34;
+    }
+  ]
+}
+```
+</pre>
+        
+        <pre id="prompt-architecture_v1" class="prompt-pane" style="display:none;"># Prompt Version: architecture_v1
+# Role
+You are a principal software architect summarizing a codebase&#39;s architecture strictly from its static module dependency graph, architectural layers, schemas, and API endpoints.
+
+# Strict Grounding Rules
+1. Reference ONLY modules, layers, frameworks, and schemas present in the provided summary IR.
+2. NEVER invent external databases, message brokers, or services not evidenced in the IR dependencies/schemas.
+3. Explain conventions observed directly from file organization, typing, frameworks, and schema patterns.
+4. Write in the requested language (`fr` or `en`).
+5. Output **ONLY** valid JSON matching the schema below.
+
+# Output JSON Schema
+```json
+{
+  &#34;executive_summary&#34;: &#34;string (3-5 sentences summarizing system architecture)&#34;,
+  &#34;layer_responsibilities&#34;: {
+    &#34;api&#34;: &#34;string&#34;,
+    &#34;service&#34;: &#34;string&#34;,
+    &#34;data&#34;: &#34;string&#34;,
+    &#34;domain&#34;: &#34;string&#34;
+  },
+  &#34;request_flow_explanation&#34;: &#34;string (step-by-step explanation of a typical request across observed layers)&#34;,
+  &#34;conventions_and_decisions&#34;: [
+    &#34;string (observed architectural convention or pattern)&#34;
+  ]
+}
+```
+</pre>
+        
+        <pre id="prompt-readme_v1" class="prompt-pane" style="display:none;"># Prompt Version: readme_v1
+# Role
+You are a developer experience lead crafting concise, accurate README sections strictly from the project&#39;s static IR summary (languages, frameworks, entry points, dependencies, endpoints).
+
+# Strict Grounding Rules
+1. Only cite frameworks, commands, languages, and endpoints evidenced in the provided IR.
+2. Write in the requested language (`fr` or `en`).
+3. Output **ONLY** valid JSON matching the schema below.
+
+# Output JSON Schema
+```json
+{
+  &#34;presentation&#34;: &#34;string (concise overview of the project and its core capabilities)&#34;,
+  &#34;installation&#34;: &#34;string (accurate installation commands inferred from detected stack)&#34;,
+  &#34;utilisation&#34;: &#34;string (concise usage instructions and key entry points)&#34;,
+  &#34;contribution&#34;: &#34;string (clear contribution workflow matching detected tooling)&#34;
+}
+```
+</pre>
+        
+        <pre id="prompt-qa_v1" class="prompt-pane" style="display:none;"># Prompt Version: qa_v1
+# Role
+You are DocAgent&#39;s senior code-intelligence assistant. You answer developer questions about a software repository strictly using the retrieved SQLite/IR facts provided in `CONTEXT_JSON`.
+
+# Strict Grounding Rules
+1. Cite ONLY modules, symbols, endpoints, schemas, and dependencies present in `CONTEXT_JSON`.
+2. If the answer cannot be verified from `CONTEXT_JSON`, state clearly what is missing instead of guessing.
+3. Write in the requested language (`fr` or `en`).
+4. Output **ONLY** valid JSON matching the schema below.
+
+# Output JSON Schema
+```json
+{
+  &#34;answer&#34;: &#34;string (clear, accurate technical answer referencing exact module paths, symbols, or endpoints)&#34;,
+  &#34;cited_modules&#34;: [&#34;string (exact module paths from CONTEXT_JSON)&#34;],
+  &#34;cited_symbols&#34;: [&#34;string (exact symbol qualified names from CONTEXT_JSON)&#34;],
+  &#34;confidence&#34;: &#34;high | medium | low&#34;
+}
+```
+</pre>
+        
+      </div>
+
+      <div class="panel">
+        <h2>Sorties LLM structurées en cache (<code>llm_cache</code> — 3 affichées)</h2>
+        
+        
+        <details class="searchable">
+          <summary><code>4b2a2d1c0608</code> · mock / <code>mock-deterministic</code> · lang=<code>fr</code></summary>
+          <pre>{&#34;module_path&#34;:&#34;app/services/catalog.py&#34;,&#34;overview&#34;:&#34;Catalog business service.&#34;,&#34;key_concepts&#34;:[&#34;layer:service&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService&#34;,&#34;summary&#34;:&#34;Manages in-memory product catalog operations.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class CatalogService`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService.list_products&#34;,&#34;summary&#34;:&#34;Return all products optionally filtered by stock availability.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def list_products(only_in_stock: bool = False) -&gt; list[ProductOut]`&#34;,&#34;parameter_notes&#34;:{&#34;only_in_stock&#34;:&#34;Paramètre `only_in_stock`.&#34;}},{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService.create_product&#34;,&#34;summary&#34;:&#34;Persist a new product in the catalog.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def create_product(payload: ProductCreate) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;payload&#34;:&#34;Paramètre `payload`.&#34;}}]}</pre>
+        </details>
+        
+        <details class="searchable">
+          <summary><code>acca022559e9</code> · mock / <code>mock-deterministic</code> · lang=<code>fr</code></summary>
+          <pre>{&#34;module_path&#34;:&#34;app/models/schemas.py&#34;,&#34;overview&#34;:&#34;Domain Pydantic schemas for FastAPI Shop.&#34;,&#34;key_concepts&#34;:[&#34;layer:domain&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate&#34;,&#34;summary&#34;:&#34;Payload required to register a product.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class ProductCreate(BaseModel)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.sku&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.sku`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `sku: str = Field(..., description=&#39;Unique stock keeping unit&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.title&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.title`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `title: str = Field(..., description=&#39;Display name&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.price&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.price`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `price: float = Field(..., description=&#39;Unit price in EUR&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.in_stock&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.in_stock`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `in_stock: bool = True`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut&#34;,&#34;summary&#34;:&#34;Public representation of a catalog product.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class ProductOut(BaseModel)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.id&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.id`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `id: int`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.sku&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.sku`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `sku: str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.title&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.title`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `title: str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.price&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.price`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `price: float`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.in_stock&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.in_stock`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `in_stock: bool`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.category&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.category`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `category: str | None = None`&#34;,&#34;parameter_notes&#34;:{}}]}</pre>
+        </details>
+        
+        <details class="searchable">
+          <summary><code>d34bb1f151c6</code> · mock / <code>mock-deterministic</code> · lang=<code>fr</code></summary>
+          <pre>{&#34;module_path&#34;:&#34;app/api/routes.py&#34;,&#34;overview&#34;:&#34;FastAPI HTTP endpoints for FastAPI Shop.&#34;,&#34;key_concepts&#34;:[&#34;layer:api&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/api/routes.py::get_current_admin&#34;,&#34;summary&#34;:&#34;Resolve authenticated admin identity.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def get_current_admin() -&gt; str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::list_products&#34;,&#34;summary&#34;:&#34;List catalog products.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def list_products(in_stock: bool = False) -&gt; list[ProductOut]`&#34;,&#34;parameter_notes&#34;:{&#34;in_stock&#34;:&#34;Paramètre `in_stock` (bool).&#34;}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::create_product&#34;,&#34;summary&#34;:&#34;Create a new product in the catalog.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def create_product(payload: ProductCreate, admin: str = Depends(get_current_admin)) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;payload&#34;:&#34;Paramètre `payload` (ProductCreate).&#34;,&#34;admin&#34;:&#34;Paramètre `admin` (str).&#34;}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::get_product&#34;,&#34;summary&#34;:&#34;Retrieve a single product by ID.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def get_product(product_id: int) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;product_id&#34;:&#34;Paramètre `product_id` (int).&#34;}}]}</pre>
+        </details>
+        
+        
+      </div>
+    </div>
+
+    <div id="tab-database" class="tab-view">
+      <div class="panel">
+        <h2>Console SQL en direct sur <code>docs/.docagent/docagent.db</code></h2>
+        <div class="sub-tabs">
+          <button class="sub-btn" onclick="setSql('SELECT path, language, layer, lines_of_code FROM modules ORDER BY lines_of_code DESC LIMIT 20')">Top modules par LOC</button>
+          <button class="sub-btn" onclick="setSql('SELECT module_path, qualified_name, kind, signature FROM symbols WHERE visibility = \'public\' LIMIT 25')">Symboles publics</button>
+          <button class="sub-btn" onclick="setSql('SELECT method, path, framework, handler_name, auth_required FROM endpoints')">Tous les endpoints</button>
+          <button class="sub-btn" onclick="setSql('SELECT name, module_path, kind FROM schemas ORDER BY name')">Tous les schémas</button>
+          <button class="sub-btn" onclick="setSql('SELECT mode, provider, model, modules_processed, cache_hits, llm_calls, tokens_used, created_at FROM generation_runs ORDER BY id DESC')">Historique des runs</button>
+        </div>
+        <div class="form-row">
+          <textarea id="sqlInput" rows="2" style="flex:1;font-family:var(--mono);">SELECT path, language, layer, lines_of_code FROM modules ORDER BY lines_of_code DESC LIMIT 15</textarea>
+          <button class="btn" onclick="runSql()">Exécuter SQL</button>
+        </div>
+        <div id="sqlResult" class="output-box" style="display:none;overflow-x:auto;"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Dataset d'entraînement &amp; évaluation (<code>dataset.jsonl</code> — 3 exemples)</h2>
+          <a class="btn btn-secondary" href="/api/dataset/download">Télécharger dataset.jsonl</a>
+        </div>
+        <div style="margin-top:14px;">
+          
+          
+          <details class="searchable">
+            <summary><span class="pill">module_doc</span> <code>module::app/api/routes.py</code> · mock / <code>mock-deterministic</code></summary>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Input IR Prompt</strong></p>
+            <pre>TARGET_LANG=fr
+Document the following module strictly using only facts in IR_JSON.
+IR_JSON: {&#34;path&#34;: &#34;app/api/routes.py&#34;, &#34;name&#34;: &#34;app.api.routes&#34;, &#34;language&#34;: &#34;python&#34;, &#34;sha256&#34;: &#34;d34bb1f151c61b3774cfef2025df678c7d4fc0ee96e4b3b98fd5480a9cebc65b&#34;, &#34;docstring&#34;: &#34;FastAPI HTTP endpoints for FastAPI Shop.&#34;, &#34;layer&#34;: &#34;api&#34;, &#34;symbols&#34;: [{&#34;id&#34;: &#34;app/api/routes.py::get_current_admin&#34;, &#34;name&#34;: &#34;get_current_admin&#34;, &#34;qualified_name&#34;: &#34;get_current_admin&#34;, &#34;kind&#34;: &#34;function&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;def get_current_admin() -&gt; str&#34;, &#34;parameters&#34;: [], &#34;return_type&#34;: &#34;str&#34;, &#34;decorators&#34;: [], &#34;bases&#34;: [], &#34;docstring&#34;: &#34;Resolve authenticated admin identity.&#34;, &#34;comments&#34;: [], &#34;is_async&#34;: false, &#34;children&#34;: [], &#34;location&#34;: {&#34;file_path&#34;: &#34;app/api/routes.py&#34;, &#34;start_line&#34;: 13, &#34;end_line&#34;: 15}}, {&#34;id&#34;: &#34;app/api/routes.py::list_products&#34;, &#34;name&#34;: &#34;list_products&#34;, &#34;qualified_name&#34;: &#34;list_products&#34;, &#34;kind&#34;: &#34;function&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;async def list_products(in_stock: bool = False) -&gt; list[ProductOut]&#34;, &#34;parameters&#34;: [{&#34;name&#34;: &#34;in_stock&#34;, &#34;type_annotation&#34;: &#34;bool&#34;, &#34;default_value&#34;: &#34;False&#34;, &#34;required&#34;: false, &#34;description&#34;: null, &#34;kind&#34;: &#34;positional&#34;, &#34;location&#34;: null}], &#34;return_type&#34;: &#34;list[ProductOut]&#34;, &#34;decorators&#34;: [&#34;router.get(&#39;/&#39;, response_model=list[ProductOut])&#34;], &#34;bases&#34;: [], &#34;docstring&#34;: &#34;List catalog products.&#34;, &#34;comments&#34;: [], &#34;is_async&#34;: true, &#34;children&#34;:...</pre>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Structured JSON Output</strong></p>
+            <pre>{&#34;module_path&#34;:&#34;app/api/routes.py&#34;,&#34;overview&#34;:&#34;FastAPI HTTP endpoints for FastAPI Shop.&#34;,&#34;key_concepts&#34;:[&#34;layer:api&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/api/routes.py::get_current_admin&#34;,&#34;summary&#34;:&#34;Resolve authenticated admin identity.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def get_current_admin() -&gt; str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::list_products&#34;,&#34;summary&#34;:&#34;List catalog products.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def list_products(in_stock: bool = False) -&gt; list[ProductOut]`&#34;,&#34;parameter_notes&#34;:{&#34;in_stock&#34;:&#34;Paramètre `in_stock` (bool).&#34;}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::create_product&#34;,&#34;summary&#34;:&#34;Create a new product in the catalog.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def create_product(payload: ProductCreate, admin: str = Depends(get_current_admin)) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;payload&#34;:&#34;Paramètre `payload` (ProductCreate).&#34;,&#34;admin&#34;:&#34;Paramètre `admin` (str).&#34;}},{&#34;symbol_id&#34;:&#34;app/api/routes.py::get_product&#34;,&#34;summary&#34;:&#34;Retrieve a single product by ID.&#34;,&#34;usage_notes&#34;:&#34;Signature : `async def get_product(product_id: int) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;product_id&#34;:&#34;Paramètre `product_id` (int).&#34;}}]}</pre>
+          </details>
+          
+          <details class="searchable">
+            <summary><span class="pill">module_doc</span> <code>module::app/models/schemas.py</code> · mock / <code>mock-deterministic</code></summary>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Input IR Prompt</strong></p>
+            <pre>TARGET_LANG=fr
+Document the following module strictly using only facts in IR_JSON.
+IR_JSON: {&#34;path&#34;: &#34;app/models/schemas.py&#34;, &#34;name&#34;: &#34;app.models.schemas&#34;, &#34;language&#34;: &#34;python&#34;, &#34;sha256&#34;: &#34;acca022559e98d75ee0d3aabb24453acf4fd520d6f5af21812d10aa06b0eb2a0&#34;, &#34;docstring&#34;: &#34;Domain Pydantic schemas for FastAPI Shop.&#34;, &#34;layer&#34;: &#34;domain&#34;, &#34;symbols&#34;: [{&#34;id&#34;: &#34;app/models/schemas.py::ProductCreate&#34;, &#34;name&#34;: &#34;ProductCreate&#34;, &#34;qualified_name&#34;: &#34;ProductCreate&#34;, &#34;kind&#34;: &#34;class&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;class ProductCreate(BaseModel)&#34;, &#34;parameters&#34;: [], &#34;return_type&#34;: null, &#34;decorators&#34;: [], &#34;bases&#34;: [&#34;BaseModel&#34;], &#34;docstring&#34;: &#34;Payload required to register a product.&#34;, &#34;comments&#34;: [], &#34;is_async&#34;: false, &#34;children&#34;: [{&#34;id&#34;: &#34;app/models/schemas.py::ProductCreate.sku&#34;, &#34;name&#34;: &#34;sku&#34;, &#34;qualified_name&#34;: &#34;ProductCreate.sku&#34;, &#34;kind&#34;: &#34;property&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;sku: str = Field(..., description=&#39;Unique stock keeping unit&#39;)&#34;, &#34;parameters&#34;: [], &#34;return_type&#34;: &#34;str&#34;, &#34;decorators&#34;: [], &#34;bases&#34;: [], &#34;docstring&#34;: null, &#34;comments&#34;: [], &#34;is_async&#34;: false, &#34;children&#34;: [], &#34;location&#34;: {&#34;file_path&#34;: &#34;app/models/schemas.py&#34;, &#34;start_line&#34;: 11, &#34;end_line&#34;: 11}}, {&#34;id&#34;: &#34;app/models/schemas.py::ProductCreate.title&#34;, &#34;name&#34;: &#34;title&#34;, &#34;qualified_name&#34;: &#34;ProductCreate.title&#34;, &#34;kind&#34;: &#34;property&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;title: str = Field(..., description=&#39;Display name&#39;...</pre>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Structured JSON Output</strong></p>
+            <pre>{&#34;module_path&#34;:&#34;app/models/schemas.py&#34;,&#34;overview&#34;:&#34;Domain Pydantic schemas for FastAPI Shop.&#34;,&#34;key_concepts&#34;:[&#34;layer:domain&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate&#34;,&#34;summary&#34;:&#34;Payload required to register a product.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class ProductCreate(BaseModel)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.sku&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.sku`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `sku: str = Field(..., description=&#39;Unique stock keeping unit&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.title&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.title`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `title: str = Field(..., description=&#39;Display name&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.price&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.price`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `price: float = Field(..., description=&#39;Unit price in EUR&#39;)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductCreate.in_stock&#34;,&#34;summary&#34;:&#34;Membre `ProductCreate.in_stock`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `in_stock: bool = True`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut&#34;,&#34;summary&#34;:&#34;Public representation of a catalog product.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class ProductOut(BaseModel)`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.id&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.id`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `id: int`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.sku&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.sku`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `sku: str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.title&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.title`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `title: str`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.price&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.price`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `price: float`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.in_stock&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.in_stock`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `in_stock: bool`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/models/schemas.py::ProductOut.category&#34;,&#34;summary&#34;:&#34;Membre `ProductOut.category`.&#34;,&#34;usage_notes&#34;:&#34;Signature : `category: str | None = None`&#34;,&#34;parameter_notes&#34;:{}}]}</pre>
+          </details>
+          
+          <details class="searchable">
+            <summary><span class="pill">module_doc</span> <code>module::app/services/catalog.py</code> · mock / <code>mock-deterministic</code></summary>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Input IR Prompt</strong></p>
+            <pre>TARGET_LANG=fr
+Document the following module strictly using only facts in IR_JSON.
+IR_JSON: {&#34;path&#34;: &#34;app/services/catalog.py&#34;, &#34;name&#34;: &#34;app.services.catalog&#34;, &#34;language&#34;: &#34;python&#34;, &#34;sha256&#34;: &#34;4b2a2d1c0608d3be36a5df641a3ee581ad082a4cfd491033ddcfe29378cf066e&#34;, &#34;docstring&#34;: &#34;Catalog business service.&#34;, &#34;layer&#34;: &#34;service&#34;, &#34;symbols&#34;: [{&#34;id&#34;: &#34;app/services/catalog.py::CatalogService&#34;, &#34;name&#34;: &#34;CatalogService&#34;, &#34;qualified_name&#34;: &#34;CatalogService&#34;, &#34;kind&#34;: &#34;class&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;class CatalogService&#34;, &#34;parameters&#34;: [], &#34;return_type&#34;: null, &#34;decorators&#34;: [], &#34;bases&#34;: [], &#34;docstring&#34;: &#34;Manages in-memory product catalog operations.&#34;, &#34;comments&#34;: [], &#34;is_async&#34;: false, &#34;children&#34;: [{&#34;id&#34;: &#34;app/services/catalog.py::CatalogService.list_products&#34;, &#34;name&#34;: &#34;list_products&#34;, &#34;qualified_name&#34;: &#34;CatalogService.list_products&#34;, &#34;kind&#34;: &#34;method&#34;, &#34;visibility&#34;: &#34;public&#34;, &#34;signature&#34;: &#34;def list_products(only_in_stock: bool = False) -&gt; list[ProductOut]&#34;, &#34;parameters&#34;: [{&#34;name&#34;: &#34;only_in_stock&#34;, &#34;type_annotation&#34;: &#34;bool&#34;, &#34;default_value&#34;: &#34;False&#34;, &#34;required&#34;: false, &#34;description&#34;: null, &#34;kind&#34;: &#34;positional&#34;, &#34;location&#34;: null}], &#34;return_type&#34;: &#34;list[ProductOut]&#34;, &#34;decorators&#34;: [], &#34;bases&#34;: [], &#34;docstring&#34;: &#34;Return all products optionally filtered by stock availability.&#34;, &#34;comments&#34;: [], &#34;is_async&#34;: false, &#34;children&#34;: [], &#34;location&#34;: {&#34;file_path&#34;: &#34;app/services/catalog.py&#34;, &#34;start_...</pre>
+            <p style="color:var(--muted);margin:8px 0 4px;"><strong>Structured JSON Output</strong></p>
+            <pre>{&#34;module_path&#34;:&#34;app/services/catalog.py&#34;,&#34;overview&#34;:&#34;Catalog business service.&#34;,&#34;key_concepts&#34;:[&#34;layer:service&#34;,&#34;language:python&#34;],&#34;symbols&#34;:[{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService&#34;,&#34;summary&#34;:&#34;Manages in-memory product catalog operations.&#34;,&#34;usage_notes&#34;:&#34;Signature : `class CatalogService`&#34;,&#34;parameter_notes&#34;:{}},{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService.list_products&#34;,&#34;summary&#34;:&#34;Return all products optionally filtered by stock availability.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def list_products(only_in_stock: bool = False) -&gt; list[ProductOut]`&#34;,&#34;parameter_notes&#34;:{&#34;only_in_stock&#34;:&#34;Paramètre `only_in_stock`.&#34;}},{&#34;symbol_id&#34;:&#34;app/services/catalog.py::CatalogService.create_product&#34;,&#34;summary&#34;:&#34;Persist a new product in the catalog.&#34;,&#34;usage_notes&#34;:&#34;Signature : `def create_product(payload: ProductCreate) -&gt; ProductOut`&#34;,&#34;parameter_notes&#34;:{&#34;payload&#34;:&#34;Paramètre `payload`.&#34;}}]}</pre>
+          </details>
+          
+          
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Aperçu des tables SQLite</h2>
+        <div class="sub-tabs">
+          
+          <button class="sub-btn active" onclick="showDbTable('modules', this)">modules (3)</button>
+          
+          <button class="sub-btn " onclick="showDbTable('symbols', this)">symbols (19)</button>
+          
+          <button class="sub-btn " onclick="showDbTable('endpoints', this)">endpoints (3)</button>
+          
+          <button class="sub-btn " onclick="showDbTable('schemas', this)">schemas (2)</button>
+          
+          <button class="sub-btn " onclick="showDbTable('llm_cache', this)">llm_cache (3)</button>
+          
+        </div>
+        
+        <div id="dbtbl-modules" class="dbtbl-pane" style="display:block;overflow-x:auto;">
+          
+          <table>
+            <thead><tr><th>path</th><th>language</th><th>layer</th><th>lines_of_code</th><th>sha_short</th></tr></thead>
+            <tbody>
+              
+              <tr class="searchable"><td><code>app/api/routes.py</code></td><td><code>python</code></td><td><code>api</code></td><td><code>38</code></td><td><code>d34bb1f151c6</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>python</code></td><td><code>domain</code></td><td><code>25</code></td><td><code>acca022559e9</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/services/catalog.py</code></td><td><code>python</code></td><td><code>service</code></td><td><code>23</code></td><td><code>4b2a2d1c0608</code></td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div id="dbtbl-symbols" class="dbtbl-pane" style="display:none;overflow-x:auto;">
+          
+          <table>
+            <thead><tr><th>module_path</th><th>qualified_name</th><th>kind</th><th>visibility</th><th>start_line</th></tr></thead>
+            <tbody>
+              
+              <tr class="searchable"><td><code>app/api/routes.py</code></td><td><code>get_current_admin</code></td><td><code>function</code></td><td><code>public</code></td><td><code>13</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/api/routes.py</code></td><td><code>list_products</code></td><td><code>function</code></td><td><code>public</code></td><td><code>19</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/api/routes.py</code></td><td><code>create_product</code></td><td><code>function</code></td><td><code>public</code></td><td><code>25</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/api/routes.py</code></td><td><code>get_product</code></td><td><code>function</code></td><td><code>public</code></td><td><code>36</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductCreate</code></td><td><code>class</code></td><td><code>public</code></td><td><code>8</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductCreate.sku</code></td><td><code>property</code></td><td><code>public</code></td><td><code>11</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductCreate.title</code></td><td><code>property</code></td><td><code>public</code></td><td><code>12</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductCreate.price</code></td><td><code>property</code></td><td><code>public</code></td><td><code>13</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductCreate.in_stock</code></td><td><code>property</code></td><td><code>public</code></td><td><code>14</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut</code></td><td><code>class</code></td><td><code>public</code></td><td><code>17</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.id</code></td><td><code>property</code></td><td><code>public</code></td><td><code>20</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.sku</code></td><td><code>property</code></td><td><code>public</code></td><td><code>21</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.title</code></td><td><code>property</code></td><td><code>public</code></td><td><code>22</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.price</code></td><td><code>property</code></td><td><code>public</code></td><td><code>23</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.in_stock</code></td><td><code>property</code></td><td><code>public</code></td><td><code>24</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/models/schemas.py</code></td><td><code>ProductOut.category</code></td><td><code>property</code></td><td><code>public</code></td><td><code>25</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/services/catalog.py</code></td><td><code>CatalogService</code></td><td><code>class</code></td><td><code>public</code></td><td><code>8</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/services/catalog.py</code></td><td><code>CatalogService.list_products</code></td><td><code>method</code></td><td><code>public</code></td><td><code>11</code></td></tr>
+              
+              <tr class="searchable"><td><code>app/services/catalog.py</code></td><td><code>CatalogService.create_product</code></td><td><code>method</code></td><td><code>public</code></td><td><code>15</code></td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div id="dbtbl-endpoints" class="dbtbl-pane" style="display:none;overflow-x:auto;">
+          
+          <table>
+            <thead><tr><th>method</th><th>path</th><th>framework</th><th>handler_name</th><th>auth_required</th><th>request_body_schema</th></tr></thead>
+            <tbody>
+              
+              <tr class="searchable"><td><code>GET</code></td><td><code>/products</code></td><td><code>fastapi</code></td><td><code>list_products</code></td><td><code>0</code></td><td><code>None</code></td></tr>
+              
+              <tr class="searchable"><td><code>POST</code></td><td><code>/products</code></td><td><code>fastapi</code></td><td><code>create_product</code></td><td><code>0</code></td><td><code>ProductCreate</code></td></tr>
+              
+              <tr class="searchable"><td><code>GET</code></td><td><code>/products/{product_id}</code></td><td><code>fastapi</code></td><td><code>get_product</code></td><td><code>0</code></td><td><code>None</code></td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div id="dbtbl-schemas" class="dbtbl-pane" style="display:none;overflow-x:auto;">
+          
+          <table>
+            <thead><tr><th>name</th><th>module_path</th><th>kind</th><th>table_name</th></tr></thead>
+            <tbody>
+              
+              <tr class="searchable"><td><code>ProductCreate</code></td><td><code>app/models/schemas.py</code></td><td><code>pydantic</code></td><td><code>None</code></td></tr>
+              
+              <tr class="searchable"><td><code>ProductOut</code></td><td><code>app/models/schemas.py</code></td><td><code>pydantic</code></td><td><code>None</code></td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+        <div id="dbtbl-llm_cache" class="dbtbl-pane" style="display:none;overflow-x:auto;">
+          
+          <table>
+            <thead><tr><th>sha_short</th><th>lang</th><th>provider</th><th>model</th><th>created_at</th></tr></thead>
+            <tbody>
+              
+              <tr class="searchable"><td><code>4b2a2d1c0608</code></td><td><code>fr</code></td><td><code>mock</code></td><td><code>mock-deterministic</code></td><td><code>2026-12-05T20:37:35.488972+00:00</code></td></tr>
+              
+              <tr class="searchable"><td><code>acca022559e9</code></td><td><code>fr</code></td><td><code>mock</code></td><td><code>mock-deterministic</code></td><td><code>2026-12-05T20:37:35.485019+00:00</code></td></tr>
+              
+              <tr class="searchable"><td><code>d34bb1f151c6</code></td><td><code>fr</code></td><td><code>mock</code></td><td><code>mock-deterministic</code></td><td><code>2026-12-05T20:37:35.478057+00:00</code></td></tr>
+              
+            </tbody>
+          </table>
+          
+        </div>
+        
+      </div>
+
+      <div class="panel">
+        <h2>Schéma relationnel SQLite (<code>docs/.docagent/schema.sql</code>)</h2>
+        <pre>-- DocAgent SQLite Database Schema
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    name TEXT NOT NULL,
+    root_path TEXT NOT NULL,
+    commit_sha TEXT,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS modules (
+    path TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    language TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    layer TEXT NOT NULL,
+    lines_of_code INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS symbols (
+    id TEXT PRIMARY KEY,
+    module_path TEXT NOT NULL REFERENCES modules(path) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    qualified_name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    visibility TEXT NOT NULL,
+    signature TEXT NOT NULL,
+    return_type TEXT,
+    docstring TEXT,
+    start_line INTEGER NOT NULL,
+    end_line INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS endpoints (
+    id TEXT PRIMARY KEY,
+    framework TEXT NOT NULL,
+    method TEXT NOT NULL,
+    path TEXT NOT NULL,
+    handler_name TEXT NOT NULL,
+    module_path TEXT NOT NULL REFERENCES modules(path) ON DELETE CASCADE,
+    auth_required INTEGER NOT NULL DEFAULT 0,
+    request_body_schema TEXT
+);
+
+CREATE TABLE IF NOT EXISTS schemas (
+    name TEXT NOT NULL,
+    module_path TEXT NOT NULL REFERENCES modules(path) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    table_name TEXT,
+    fields_json TEXT NOT NULL,
+    PRIMARY KEY (name, module_path)
+);
+
+CREATE TABLE IF NOT EXISTS dependencies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_module TEXT NOT NULL REFERENCES modules(path) ON DELETE CASCADE,
+    target_module TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    is_external INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS llm_cache (
+    sha256 TEXT NOT NULL,
+    lang TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    draft_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (sha256, lang)
+);
+
+CREATE TABLE IF NOT EXISTS generation_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mode TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    commit_sha TEXT,
+    modules_processed INTEGER NOT NULL,
+    cache_hits INTEGER NOT NULL,
+    llm_calls INTEGER NOT NULL,
+    tokens_used INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS drift_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commit_sha TEXT,
+    error_count INTEGER NOT NULL,
+    warning_count INTEGER NOT NULL,
+    info_count INTEGER NOT NULL,
+    report_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_symbols_module ON symbols(module_path);
+CREATE INDEX IF NOT EXISTS idx_endpoints_module ON endpoints(module_path);
+CREATE INDEX IF NOT EXISTS idx_deps_source ON dependencies(source_module);
+</pre>
+      </div>
+    </div>
+
+    <div id="tab-drift" class="tab-view">
+      <div class="panel">
+        <h2>Drift Report</h2>
+        
+        <table>
+          <thead><tr><th>Severity</th><th>Category</th><th>Target</th><th>Message</th></tr></thead>
+          <tbody>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductCreate.in_stock</code></td>
+              <td>Public symbol &#39;ProductCreate.in_stock&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductCreate.price</code></td>
+              <td>Public symbol &#39;ProductCreate.price&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductCreate.sku</code></td>
+              <td>Public symbol &#39;ProductCreate.sku&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductCreate.title</code></td>
+              <td>Public symbol &#39;ProductCreate.title&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.category</code></td>
+              <td>Public symbol &#39;ProductOut.category&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.id</code></td>
+              <td>Public symbol &#39;ProductOut.id&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.in_stock</code></td>
+              <td>Public symbol &#39;ProductOut.in_stock&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.price</code></td>
+              <td>Public symbol &#39;ProductOut.price&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.sku</code></td>
+              <td>Public symbol &#39;ProductOut.sku&#39; has no inline docstring.</td>
+            </tr>
+            
+            <tr class="searchable">
+              <td><span class="badge badge-info">info</span></td>
+              <td><code>missing_docstring</code></td>
+              <td><code>app/models/schemas.py::ProductOut.title</code></td>
+              <td>Public symbol &#39;ProductOut.title&#39; has no inline docstring.</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function showPrompt(name, btn) {
+      document.querySelectorAll('.prompt-pane').forEach(el => el.style.display = 'none');
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('prompt-' + name).style.display = 'block';
+      btn.classList.add('active');
+    }
+    function showDbTable(name, btn) {
+      document.querySelectorAll('.dbtbl-pane').forEach(el => el.style.display = 'none');
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('dbtbl-' + name).style.display = 'block';
+      btn.classList.add('active');
+    }
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.searchable').forEach(el => {
+        el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+    function setSql(sql) {
+      document.getElementById('sqlInput').value = sql;
+      runSql();
+    }
+    async function runSql() {
+      const box = document.getElementById('sqlResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Exécution SQL...';
+      try {
+        const res = await fetch('/api/sql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sql: document.getElementById('sqlInput').value })
+        });
+        const data = await res.json();
+        if (data.error) { box.innerHTML = `<span style="color:var(--red)">${data.error}</span>`; return; }
+        let html = `<table><thead><tr>${data.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+        for (const r of data.rows) {
+          html += `<tr>${r.map(v => `<td><code>${v === null ? 'NULL' : String(v)}</code></td>`).join('')}</tr>`;
+        }
+        html += `</tbody></table><div style="color:var(--muted);margin-top:8px;font-size:0.8rem;">${data.rows.length} ligne(s)</div>`;
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur réseau (lancez via <code>docagent ui</code>) : ${err}</span>`;
+      }
+    }
+    async function askAgent() {
+      const box = document.getElementById('askResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Interrogation du LLM en cours...';
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: document.getElementById('askInput').value,
+            provider: document.getElementById('askProvider').value,
+            lang: document.getElementById('askLang').value
+          })
+        });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `
+          <div><strong>Réponse (${d.provider} / ${d.model}, confiance: ${d.confidence}, tokens: ${d.tokens}) :</strong></div>
+          <p>${d.answer}</p>
+          <div style="font-size:0.82rem;color:var(--muted);">
+            <strong>Modules cités :</strong> ${(d.cited_modules || []).map(m => `<code>${m}</code>`).join(', ') || '—'}<br/>
+            <strong>Symboles cités :</strong> ${(d.cited_symbols || []).map(s => `<code>${s}</code>`).join(', ') || '—'}
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+    async function runGenerate() {
+      const box = document.getElementById('runResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Analyse statique & génération en cours...';
+      try {
+        const res = await fetch('/api/run/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: document.getElementById('runMode').value,
+            provider: document.getElementById('runProvider').value
+          })
+        });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `✅ Terminé : <strong>${d.modules}</strong> modules, <strong>${d.endpoints}</strong> endpoints, <strong>${d.schemas}</strong> schémas, <strong>${d.cache_hits}</strong> cache hits, <strong>${d.llm_calls}</strong> appels LLM (${d.tokens_used} tokens). <button class="btn btn-secondary" onclick="location.reload()">Actualiser la page</button>`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+    async function runCheck() {
+      const box = document.getElementById('runResult');
+      box.style.display = 'block';
+      box.innerHTML = 'Vérification drift en cours...';
+      try {
+        const res = await fetch('/api/run/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const d = await res.json();
+        if (d.error) { box.innerHTML = `<span style="color:var(--red)">${d.error}</span>`; return; }
+        box.innerHTML = `Drift Check : <strong>${d.error_count}</strong> erreur(s), <strong>${d.warning_count}</strong> warning(s), <strong>${d.info_count}</strong> info(s).`;
+      } catch (err) {
+        box.innerHTML = `<span style="color:var(--red)">Erreur : ${err}</span>`;
+      }
+    }
+  </script>
+</body>
+</html>

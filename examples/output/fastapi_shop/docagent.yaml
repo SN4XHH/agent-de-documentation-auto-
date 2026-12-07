@@ -1,0 +1,7 @@
+language: fr
+project:
+  name: "FastAPI Shop"
+  description: "API e-commerce d'exemple en FastAPI"
+  version: "1.0.0"
+llm:
+  provider: mock

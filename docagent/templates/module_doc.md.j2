@@ -1,0 +1,98 @@
+# {{ module.name }}
+
+> **{{ label_path }}** : `{{ module.path }}` · **{{ label_lang }}** : `{{ module.language.value }}` · **{{ label_layer }}** : `{{ module.layer.value }}` · **LOC** : {{ module.lines_of_code }}
+
+## {{ heading_overview }}
+
+{{ overview }}
+
+{% if key_concepts %}
+**{{ label_concepts }}** : {{ key_concepts | join(" · ") }}
+{% endif %}
+
+{% if module.dependencies %}
+## {{ heading_deps }}
+
+| {{ col_target }} | {{ col_kind }} | {{ col_symbols }} | {{ col_scope }} |
+|---|---|---|---|
+{% for dep in module.dependencies -%}
+| `{{ dep.target_module }}` | `{{ dep.kind }}` | {{ dep.imported_symbols | join(", ") if dep.imported_symbols else "—" }} | {{ "external" if dep.is_external else "internal" }} |
+{% endfor %}
+{% endif %}
+
+{% if module.schemas %}
+## {{ heading_schemas }}
+
+{% for sc in module.schemas %}
+### `{{ sc.name }}` (`{{ sc.kind }}`)
+{% if sc.table_name %}
+- **Table SQL** : `{{ sc.table_name }}`
+{% endif %}
+{% if sc.description %}
+{{ sc.description }}
+{% endif %}
+
+{% if sc.fields %}
+| {{ col_field }} | {{ col_type }} | {{ col_required }} | {{ col_default }} |
+|---|---|---|---|
+{% for f in sc.fields -%}
+| `{{ f.name }}` | `{{ f.type_annotation or "Any" }}` | {{ "✅" if f.required else "❌" }} | `{{ f.default_value or "—" }}` |
+{% endfor %}
+{% elif sc.enum_values %}
+{{ label_values }} : {{ sc.enum_values | join(", ") }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+## {{ heading_symbols }}
+
+{% if not symbols %}
+*{{ label_no_symbols }}*
+{% else %}
+{% for sym in symbols %}
+### `{{ sym.qualified_name }}` (`{{ sym.kind.value }}`)
+
+```{{ module.language.value }}
+{{ sym.signature }}
+```
+
+- **{{ label_visibility }}** : `{{ sym.visibility.value }}`
+{% if sym.return_type %}- **{{ label_returns }}** : `{{ sym.return_type }}`{% endif %}
+- **{{ label_location }}** : `{{ sym.location.file_path }}#L{{ sym.location.start_line }}-L{{ sym.location.end_line }}`
+
+{{ sym.summary }}
+
+{% if sym.usage_notes %}
+> {{ sym.usage_notes }}
+{% endif %}
+
+{% if sym.parameters %}
+| {{ col_param }} | {{ col_type }} | {{ col_required }} | {{ col_default }} | {{ col_desc }} |
+|---|---|---|---|---|
+{% for p in sym.parameters -%}
+| `{{ p.name }}` | `{{ p.type_annotation or "Any" }}` | {{ "✅" if p.required else "❌" }} | `{{ p.default_value or "—" }}` | {{ p.description or "—" }} |
+{% endfor %}
+{% endif %}
+
+{% for child in sym.children %}
+#### `{{ child.qualified_name }}` (`{{ child.kind.value }}`)
+
+```{{ module.language.value }}
+{{ child.signature }}
+```
+
+{% if child.return_type %}- **{{ label_returns }}** : `{{ child.return_type }}`{% endif %}
+{{ child.summary }}
+
+{% if child.parameters %}
+| {{ col_param }} | {{ col_type }} | {{ col_required }} | {{ col_default }} | {{ col_desc }} |
+|---|---|---|---|---|
+{% for cp in child.parameters -%}
+| `{{ cp.name }}` | `{{ cp.type_annotation or "Any" }}` | {{ "✅" if cp.required else "❌" }} | `{{ cp.default_value or "—" }}` | {{ cp.description or "—" }} |
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+---
+{% endfor %}
+{% endif %}

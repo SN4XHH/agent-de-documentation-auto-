@@ -1,0 +1,9 @@
+{
+  "name": "go_notifications",
+  "has_intentional_drift": false,
+  "expected_endpoints": [],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "internal/notifier.go": "Go notifications package defining Notification struct, Notifier interface, and EmailNotifier.Send method."
+  }
+}

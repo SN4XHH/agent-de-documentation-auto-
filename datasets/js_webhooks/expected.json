@@ -1,0 +1,13 @@
+{
+  "name": "js_webhooks",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "POST /webhooks",
+    "GET /webhooks",
+    "DELETE /webhooks/{webhookId}"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "src/webhooks.js": "Express JavaScript router exposing POST /webhooks, GET /webhooks, and DELETE /webhooks/{webhookId}."
+  }
+}

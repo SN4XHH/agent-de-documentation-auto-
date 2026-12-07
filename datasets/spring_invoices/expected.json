@@ -1,0 +1,12 @@
+{
+  "name": "spring_invoices",
+  "has_intentional_drift": false,
+  "expected_endpoints": [
+    "GET /api/invoices/{invoiceId}",
+    "POST /api/invoices"
+  ],
+  "expected_drift_categories": [],
+  "reference_descriptions": {
+    "src/InvoiceController.java": "Spring RestController InvoiceController exposing GET /api/invoices/{invoiceId} and POST /api/invoices."
+  }
+}

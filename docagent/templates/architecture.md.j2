@@ -1,0 +1,39 @@
+# {{ title }}
+
+{{ executive_summary }}
+
+## {{ heading_layers }}
+
+| {{ col_layer }} | {{ col_count }} | {{ col_modules }} | {{ col_role }} |
+|---|---|---|---|
+{% for row in layer_rows -%}
+| `{{ row.layer }}` | {{ row.count }} | {{ row.modules_str }} | {{ row.role }} |
+{% endfor %}
+
+## {{ heading_component_diagram }}
+
+```mermaid
+{{ component_mermaid }}
+```
+
+## {{ heading_sequence_diagram }}
+
+```mermaid
+{{ sequence_mermaid }}
+```
+
+{{ request_flow_explanation }}
+
+{% if er_mermaid %}
+## {{ heading_er_diagram }}
+
+```mermaid
+{{ er_mermaid }}
+```
+{% endif %}
+
+## {{ heading_decisions }}
+
+{% for item in conventions -%}
+- {{ item }}
+{% endfor %}

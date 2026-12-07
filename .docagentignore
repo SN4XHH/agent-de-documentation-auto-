@@ -1,0 +1,10 @@
+# Patterns ignored by DocAgent in addition to .gitignore
+tests/fixtures/
+examples/output/
+datasets/
+frontend/node_modules/
+frontend/dist/
+.venv/
+node_modules/
+dist/
+build/

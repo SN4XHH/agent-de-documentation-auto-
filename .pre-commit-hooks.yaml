@@ -1,0 +1,15 @@
+- id: docagent-check
+  name: DocAgent drift check
+  description: Verify that documentation matches source code (zero drift errors).
+  entry: docagent check
+  language: python
+  pass_filenames: false
+  always_run: true
+
+- id: docagent-generate-incremental
+  name: DocAgent incremental update
+  description: Incrementally update documentation for modified files.
+  entry: docagent generate --incremental
+  language: python
+  pass_filenames: false
+  stages: [pre-push]
