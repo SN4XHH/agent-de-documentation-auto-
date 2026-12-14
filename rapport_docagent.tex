@@ -323,6 +323,8 @@ Autour du cœur CLI, un backend FastAPI expose 26 routes (dont un flux WebSocket
 % =============================================================================
 \section{Introduction}
 
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar}
+
 \subsection{Contexte et problème}
 Dans tout projet logiciel actif, la documentation technique est souvent rédigée au démarrage puis rarement maintenue au fil des \emph{pull requests}. Un paramètre supprimé, un type de retour modifié, une nouvelle route HTTP ou un lien interne déplacé suffisent à rendre la documentation fausse. Or une documentation obsolète nuit davantage au développeur qu'une documentation absente, car l'équipe s'y fie pour consommer les modules et les API.
 
@@ -349,6 +351,8 @@ La section~2 fixe le cahier des charges et le périmètre réel à la livraison.
 % SECTION 2 : CAHIER DES CHARGES
 % =============================================================================
 \section{Cahier des charges}
+
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar}
 
 \subsection{Fonctionnalités attendues et état à la livraison}
 Le cahier des charges initial exigeait un agent CLI modulaire fondé sur le principe \emph{« analyse statique d'abord, LLM ensuite »}, enrichi ensuite par une plateforme web complète (base relationnelle SQLAlchemy 2.0 + Alembic, backend FastAPI, frontend React et banc d'évaluation multi-langage). Le tableau~\ref{tab:features} distingue explicitement ce qui est livré et testé, ce qui est livré mais non exercé sur API distante, et ce qui reste hors périmètre.
@@ -391,6 +395,8 @@ Le cahier des charges initial exigeait un agent CLI modulaire fondé sur le prin
 % SECTION 3 : DONNÉES ET BANC D'ÉVALUATION
 % =============================================================================
 \section{Données et banc d'évaluation}
+
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar et Abdelahad Elktiymi}
 
 \subsection{Source, nature et description du banc \texttt{datasets/}}
 Comme l'agent analyse directement les dépôts locaux soumis par l'utilisateur sans envoyer de données hors du poste (sauf appel explicite à une API LLM configurée), la validation quantitative repose sur un banc interne de \textbf{8 projets multi-langages} regroupés dans \texttt{datasets/} et conçus sur mesure pour couvrir les 5 langages et les 5 frameworks cibles, complétés par 2 projets de test E2E dans \texttt{tests/fixtures/} (\texttt{fastapi\_shop} et \texttt{express\_tasks}).
@@ -482,6 +488,8 @@ Outre les 8 projets de \texttt{datasets/}, les tests fonctionnels s'appuient sur
 % =============================================================================
 \section{Architecture}
 
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar}
+
 La figure~\ref{fig:architecture} présente l'architecture globale de DocAgent. En haut figure le parcours en ligne piloté par la CLI ou l'API FastAPI et l'interface React ; en bas figurent les deux couches de persistance et le sous-système LLM contraint par l'IR statique.
 
 \begin{figure}[htbp]
@@ -561,6 +569,8 @@ Il n'existe aucune boucle d'agent autonome modifiant le code ou inventant des st
 % SECTION 5 : IMPLÉMENTATION
 % =============================================================================
 \section{Implémentation}
+
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar et Abdelahad Elktiymi}
 
 \subsection{Organisation du dépôt}
 Le tableau~\ref{tab:repo-org} synthétise la structure exacte du dépôt.
@@ -701,6 +711,8 @@ Côté terminal, \texttt{docagent/cli.py} expose 7 commandes (\texttt{init}, \te
 % =============================================================================
 \section{Qualité logicielle}
 
+\noindent\textit{Rédaction : Abdelahad Elktiymi}
+
 \subsection{Tests automatisés}
 La suite Python est exécutée par \texttt{pytest} avec \texttt{pytest-cov} (\texttt{pyproject.toml}). Après l'ensemble des développements, les \textbf{32 tests} répartis dans 10 fichiers réussissent en $39{,}08\text{ s}$ avec une couverture globale mesurée de \textbf{87\,\%} ($4\,569$ instructions couvertes à $3\,968$, $601$ manquées). Les appels réseau vers Gemini, OpenAI, Anthropic et Ollama sont isolés via \texttt{MockLLMProvider} et des bouchons \texttt{httpx.MockTransport} dans les tests unitaires, si bien que la suite est totalement déterministe et exécutable hors-ligne. Le tableau~\ref{tab:tests-breakdown} détaille le périmètre de chaque fichier.
 
@@ -774,6 +786,8 @@ Chaque génération trace localement ses statistiques dans \texttt{docs/.docagen
 % SECTION 7 : ÉVALUATION
 % =============================================================================
 \section{Évaluation}
+
+\noindent\textit{Rédaction : Abdelahad Elktiymi}
 
 \subsection{Protocole}
 La fonction \texttt{run\_benchmark\_evaluation} (\texttt{backend/services/eval\_service.py}) répond à deux questions :
@@ -882,6 +896,8 @@ Sur les 8 projets multi-langages, DocAgent obtient une \textbf{précision de $1{
 % =============================================================================
 \section{Sécurité, éthique et limites}
 
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar}
+
 Le tableau~\ref{tab:security} recense les risques identifiés, les mesures implémentées dans le code et leur état réel de vérification.
 
 \begin{table}[htbp]
@@ -918,8 +934,33 @@ Le tableau~\ref{tab:security} recense les risques identifiés, les mesures impl�
 % =============================================================================
 \section{Gestion de projet}
 
-\subsection{Historique Git et réalisations constatées}
-Le suivi de version est conservé sur la branche \texttt{main} du dépôt GitHub. Le tableau~\ref{tab:git-log} retrace l'ensemble des commits enregistrés via \texttt{git log}.
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar et Abdelahad Elktiymi}
+
+\subsection{Répartition des tâches et historique Git}
+Le travail a été réparti entre les deux membres du binôme (\textbf{Ahmed Saad Ouabtar} — \texttt{SN4XHH} et \textbf{Abdelahad Elktiymi} — \texttt{Ahad44444444444444}) selon le tableau~\ref{tab:tasks-split}, tandis que le tableau~\ref{tab:git-log} retrace les commits enregistrés sur le dépôt GitHub.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Répartition des tâches du projet entre les deux membres du binôme.}
+  \label{tab:tasks-split}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}llp{4.3cm}X@{}}
+    \toprule
+    \rowcolor{softblue}
+    Tâche & \textbf{Périmètre} & \textbf{Responsable} & \textbf{Livrables associés} \\
+    \midrule
+    T1 & Architecture, IR \& Config & Ahmed Saad Ouabtar (\texttt{SN4XHH}) & \texttt{docagent/ir/models.py}, \texttt{docagent/config.py}, \texttt{RepositoryScanner} \\
+    T2 & Analyseurs statiques & Ahmed Saad Ouabtar (\texttt{SN4XHH}) & \texttt{PythonAnalyzer}, \texttt{TypeScriptJavaScriptAnalyzer}, \texttt{GoAnalyzer}, \texttt{JavaAnalyzer} \\
+    T3 & Extracteurs d'API \& OpenAPI & Abdelahad Elktiymi (\texttt{Ahad44444444444444}) & FastAPI, Flask, Express, NestJS, Spring et validation OpenAPI 3.1 \\
+    T4 & LLMProvider, Cache \& Drift & Ahmed Saad Ouabtar (\texttt{SN4XHH}) & Prompts \texttt{v1}, \texttt{RateLimiter}, \texttt{HashCache}, SQLite, \texttt{DriftDetector} \\
+    T5 & Base SQLAlchemy \& Backend & Ahmed Saad Ouabtar (\texttt{SN4XHH}) & ORM 5 tables, migrations Alembic, 26 routes FastAPI + WebSocket \\
+    T6 & Interface Web React & Abdelahad Elktiymi (\texttt{Ahad44444444444444}) & 7 pages React/TypeScript, Tailwind, Mermaid, \texttt{Ctrl+K}, i18n FR/EN \\
+    T7 & Évaluation \& Banc 8 projets & Abdelahad Elktiymi (\texttt{Ahad44444444444444}) & Dossier \texttt{datasets/} (8 projets), \texttt{eval\_service.py}, métriques ROUGE-L \\
+    T8 & Tests, CI/CD \& Rapport & Binôme (\texttt{SN4XHH} / \texttt{Ahad44444444444444}) & 32 tests \texttt{pytest}, Vitest, Playwright, Docker, rapport LaTeX \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \begin{table}[htbp]
   \centering
@@ -953,6 +994,8 @@ D'après \texttt{git shortlog -sn HEAD}, les commits initiaux sur la branche \te
 % SECTION 10 : CONCLUSION ET PERSPECTIVES
 % =============================================================================
 \section{Conclusion et perspectives}
+
+\noindent\textit{Rédaction : Ahmed Saad Ouabtar et Abdelahad Elktiymi}
 
 \textbf{DocAgent} fournit une solution bout-en-bout pour générer, versionner, visualiser et contrôler la documentation technique d'un projet logiciel. En plaçant l'analyse statique (\texttt{ast} et \texttt{tree-sitter}) et l'extraction déterministe d'API en amont de toute rédaction LLM, le système élimine les hallucinations structurelles sur les signatures, les paramètres, les types et les endpoints HTTP. Les 32 tests automatisés passent avec $87\,\%$ de couverture, \texttt{ruff} et \texttt{mypy --strict} valident les 56 fichiers sources, le frontend React compile sans erreur et l'évaluation sur les 8 projets multi-langages atteint $1{,}000$ de score $F_1$ sur les endpoints et $1{,}000$ de précision sur la détection de drift.
 
