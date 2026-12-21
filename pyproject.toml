@@ -89,7 +89,16 @@ module = [
     "tree_sitter_go.*",
     "tree_sitter_java.*",
     "openapi_spec_validator.*",
+    "pyarrow",
     "pyarrow.*",
+    "torch",
+    "torch.*",
+    "tokenizers",
+    "tokenizers.*",
+    "transformers",
+    "transformers.*",
+    "peft",
+    "peft.*",
 ]
 ignore_missing_imports = true
 
