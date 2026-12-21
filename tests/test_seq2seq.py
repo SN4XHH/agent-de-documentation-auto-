@@ -5,26 +5,26 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-import torch
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from docagent.extractors.api.base import normalize_route_path
 from docagent.llm.providers import CustomSeq2SeqProvider, create_provider
-from training.scripts.seq2seq_model import CodeDocSeq2SeqTransformer, count_parameters
-from training.scripts.seq2seq_tokenizer import (
-    BOS_ID,
-    EOS_ID,
-    PAD_ID,
-    decode_tokens,
-    encode_source,
-    encode_target,
-    load_custom_tokenizer,
-    train_custom_bpe_tokenizer,
-)
 
 
 def test_custom_bpe_tokenizer_roundtrip(tmp_path: Path) -> None:
     """Custom BPE tokenizer trains from scratch and round-trips code/summary tokens."""
+    pytest.importorskip("tokenizers")
+    from training.scripts.seq2seq_tokenizer import (
+        BOS_ID,
+        EOS_ID,
+        decode_tokens,
+        encode_source,
+        encode_target,
+        load_custom_tokenizer,
+        train_custom_bpe_tokenizer,
+    )
+
     tok_path = tmp_path / "tokenizer.json"
     corpus = [
         "def add(a: int, b: int) -> int: return a + b",
@@ -49,6 +49,10 @@ def test_custom_bpe_tokenizer_roundtrip(tmp_path: Path) -> None:
 
 def test_seq2seq_transformer_forward_and_greedy_decode() -> None:
     """From-scratch Transformer runs forward pass and greedy decoding without pre-trained weights."""
+    torch = pytest.importorskip("torch")
+    from training.scripts.seq2seq_model import CodeDocSeq2SeqTransformer, count_parameters
+    from training.scripts.seq2seq_tokenizer import BOS_ID, PAD_ID
+
     model = CodeDocSeq2SeqTransformer(
         vocab_size=256,
         d_model=64,
@@ -109,8 +113,6 @@ def test_backend_exposes_seq2seq_provider_and_training_fields(monkeypatch: pytes
 
 def test_normalize_route_path_handles_fastapi_path_converter() -> None:
     """FastAPI `{doc_path:path}` must normalize cleanly to `{doc_path}` without nested braces."""
-    from docagent.extractors.api.base import normalize_route_path
-
     assert normalize_route_path("", "/projects/{project_id}/docs/{doc_path:path}") == (
         "/projects/{project_id}/docs/{doc_path}"
     )

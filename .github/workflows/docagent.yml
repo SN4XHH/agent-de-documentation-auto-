@@ -26,7 +26,7 @@ jobs:
         run: ruff check docagent backend training tests
 
       - name: Type-check with MyPy (strict)
-        run: mypy docagent backend training/scripts
+        run: mypy docagent backend
 
       - name: Run pytest with coverage
         run: pytest

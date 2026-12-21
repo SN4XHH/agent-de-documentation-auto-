@@ -12,9 +12,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import pyarrow as pa
-import pyarrow.parquet as pq
-
 from training.scripts.config_loader import load_training_config
 
 _PY2_DOCSTRING_RE = re.compile(
@@ -217,6 +214,9 @@ def run_preprocess(config_path: Path | None = None, force: bool = False) -> dict
     parquet_files = sorted(raw_dir.rglob("*.parquet"))
     if not parquet_files:
         raise FileNotFoundError(f"No raw parquet files found in {raw_dir}. Run download_dataset first.")
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
 
     t0 = time.perf_counter()
     all_rows: list[dict[str, Any]] = []
