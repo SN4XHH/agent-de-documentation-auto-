@@ -28,7 +28,8 @@ class PositionalEncoding(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         x = x + self.pe[:, : x.size(1), :]
-        return self.dropout(x)
+        out: Tensor = self.dropout(x)
+        return out
 
 
 class CodeDocSeq2SeqTransformer(nn.Module):
@@ -140,6 +141,7 @@ class CodeDocSeq2SeqTransformer(nn.Module):
         bos_id: int = BOS_ID,
         eos_id: int = EOS_ID,
         repetition_penalty: float = 1.15,
+        no_repeat_ngram_size: int = 2,
     ) -> Tensor:
         """Generate target token sequences deterministically via greedy decoding."""
         self.eval()
@@ -157,16 +159,21 @@ class CodeDocSeq2SeqTransformer(nn.Module):
 
             if repetition_penalty > 1.0:
                 for b in range(batch_size):
-                    seen_tokens = generated[b].unique()
+                    seen_tokens = torch.unique(generated[b])
                     pos_mask = logits[b, seen_tokens] > 0
                     logits[b, seen_tokens[pos_mask]] /= repetition_penalty
                     logits[b, seen_tokens[~pos_mask]] *= repetition_penalty
 
-            # Block immediate consecutive duplicates to reduce stuttering on small models
+            # Block immediate consecutive duplicates and repeated n-grams (kills phrase loops)
             for b in range(batch_size):
-                last_tok = int(generated[b, -1].item())
-                if last_tok != bos_id:
-                    logits[b, last_tok] = float("-inf")
+                seq = [int(t) for t in generated[b].tolist() if int(t) != bos_id]
+                if seq:
+                    logits[b, seq[-1]] = float("-inf")
+                if no_repeat_ngram_size >= 2 and len(seq) >= no_repeat_ngram_size:
+                    prefix = tuple(seq[-(no_repeat_ngram_size - 1) :])
+                    for i in range(len(seq) - no_repeat_ngram_size + 1):
+                        if tuple(seq[i : i + no_repeat_ngram_size - 1]) == prefix:
+                            logits[b, seq[i + no_repeat_ngram_size - 1]] = float("-inf")
 
             next_tok = logits.argmax(dim=-1)
             next_tok = torch.where(finished, torch.full_like(next_tok, eos_id), next_tok)

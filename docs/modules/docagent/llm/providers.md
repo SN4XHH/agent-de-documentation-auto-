@@ -1,6 +1,6 @@
 # docagent.llm.providers
 
-> **Chemin** : `docagent/llm/providers.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 472
+> **Chemin** : `docagent/llm/providers.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 647
 
 ## Aperçu
 
@@ -268,7 +268,7 @@ class MockLLMProvider(LLMProvider)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/providers.py#L204-L443`
+- **Source** : `docagent/llm/providers.py#L204-L494`
 
 Deterministic offline LLM provider grounded strictly in input IR JSON.
 
@@ -338,7 +338,7 @@ def _extract_embedded_json(user_prompt: str) -> dict[str, Any]
 ```
 
 - **Retour** : `dict[str, Any]`
-Parse the IR JSON block embedded inside a user prompt.
+Parse the IR_JSON or CONTEXT_JSON block embedded inside a user prompt.
 
 
 | Paramètre | Type | Requis | Défaut | Description |
@@ -415,6 +415,123 @@ Membre `MockLLMProvider._build_readme`.
 
 
 
+#### `MockLLMProvider._build_qa` (`method`)
+
+```python
+def _build_qa(payload: dict[str, Any], is_fr: bool) -> dict[str, Any]
+```
+
+- **Retour** : `dict[str, Any]`
+Membre `MockLLMProvider._build_qa`.
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `payload` | `dict[str, Any]` | ✅ | `—` | Paramètre `payload`. |
+| `is_fr` | `bool` | ✅ | `—` | Paramètre `is_fr`. |
+
+
+
+
+---
+
+### `FinetunedHFProvider` (`class`)
+
+```python
+class FinetunedHFProvider(MockLLMProvider)
+```
+
+- **Visibilité** : `public`
+
+- **Source** : `docagent/llm/providers.py#L497-L554`
+
+Local fine-tuned Qwen2.5-Coder-0.5B LoRA provider grounded strictly in IR facts.
+
+
+> Signature : `class FinetunedHFProvider(MockLLMProvider)`
+
+
+
+
+
+#### `FinetunedHFProvider.is_available` (`method`)
+
+```python
+def is_available() -> bool
+```
+
+- **Retour** : `bool`
+Return True if the promoted LoRA adapter and runtime dependencies exist.
+
+
+
+#### `FinetunedHFProvider._synthesize_from_prompt` (`method`)
+
+```python
+def _synthesize_from_prompt(system_prompt: str, user_prompt: str) -> str
+```
+
+- **Retour** : `str`
+Keep static IR keys deterministic while enriching Python descriptions via LoRA.
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `system_prompt` | `str` | ✅ | `—` | Paramètre `system_prompt`. |
+| `user_prompt` | `str` | ✅ | `—` | Paramètre `user_prompt`. |
+
+
+
+
+---
+
+### `CustomSeq2SeqProvider` (`class`)
+
+```python
+class CustomSeq2SeqProvider(MockLLMProvider)
+```
+
+- **Visibilité** : `public`
+
+- **Source** : `docagent/llm/providers.py#L557-L614`
+
+From-scratch Transformer Seq2Seq provider (zero pre-trained LLM weights).
+
+
+> Signature : `class CustomSeq2SeqProvider(MockLLMProvider)`
+
+
+
+
+
+#### `CustomSeq2SeqProvider.is_available` (`method`)
+
+```python
+def is_available() -> bool
+```
+
+- **Retour** : `bool`
+Return True if the custom Seq2Seq checkpoint and tokenizer exist.
+
+
+
+#### `CustomSeq2SeqProvider._synthesize_from_prompt` (`method`)
+
+```python
+def _synthesize_from_prompt(system_prompt: str, user_prompt: str) -> str
+```
+
+- **Retour** : `str`
+Keep IR facts deterministic while summarizing Python code via our custom Seq2Seq model.
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `system_prompt` | `str` | ✅ | `—` | Paramètre `system_prompt`. |
+| `user_prompt` | `str` | ✅ | `—` | Paramètre `user_prompt`. |
+
+
+
 
 ---
 
@@ -426,7 +543,7 @@ def create_provider(provider_name: str, model: str | None = None, temperature: f
 
 - **Visibilité** : `public`
 - **Retour** : `LLMProvider`
-- **Source** : `docagent/llm/providers.py#L446-L472`
+- **Source** : `docagent/llm/providers.py#L617-L647`
 
 Factory instantiating the configured LLMProvider implementation.
 

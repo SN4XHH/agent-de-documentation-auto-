@@ -1,6 +1,6 @@
 # docagent.analyzers.ts_js_analyzer
 
-> **Chemin** : `docagent/analyzers/ts_js_analyzer.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 571
+> **Chemin** : `docagent/analyzers/ts_js_analyzer.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 572
 
 ## Aperçu
 
@@ -53,7 +53,7 @@ class TypeScriptJavaScriptAnalyzer(BaseAnalyzer)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/analyzers/ts_js_analyzer.py#L32-L571`
+- **Source** : `docagent/analyzers/ts_js_analyzer.py#L32-L572`
 
 Static analyzer for TypeScript (.ts/.tsx) and JavaScript (.js/.jsx) files.
 

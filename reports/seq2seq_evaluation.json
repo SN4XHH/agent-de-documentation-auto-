@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-21T15:16:40.598668+00:00",
+  "evaluated_at": "2026-12-21T15:34:56.959203+00:00",
   "run_id": "seq2seq_20261221T150840",
   "uses_pretrained_llm": false,
   "architecture": "CodeDocSeq2SeqTransformer (from scratch, ZERO pre-trained LLM)",
@@ -7,18 +7,19 @@
   "vocab_size": 4000,
   "init_val_loss": 8.8838,
   "best_val_loss": 5.2555,
+  "no_repeat_ngram_size": 2,
   "test_samples": 100,
   "seed": 42,
   "device": "cpu",
   "random_baseline_metrics": {
-    "rouge_l": 0.0,
-    "bleu4": 0.1226
+    "rouge_l": 0.0048,
+    "bleu4": 0.0964
   },
   "metrics": {
-    "rouge_l": 0.163,
-    "bleu4": 0.1477,
+    "rouge_l": 0.1752,
+    "bleu4": 0.1559,
     "exact_match": 0.0,
-    "avg_latency_ms": 37.9
+    "avg_latency_ms": 19.0
   },
   "samples_preview": [
     {
@@ -62,12 +63,28 @@
       "bleu4": 0.2268
     },
     {
+      "repo": "Nic30/hwt",
+      "func_name": "IfContainer._try_reduce",
+      "reference": "Try to reduce the list of if conditions.",
+      "prediction": "Returns the list of the given list.",
+      "rouge_l": 0.4,
+      "bleu4": 0.2997
+    },
+    {
       "repo": "LionelAuroux/pyrser",
       "func_name": "Cursor.position",
       "reference": "The current position of the cursor.",
       "prediction": "Returns the current object.",
       "rouge_l": 0.4,
       "bleu4": 0.2868
+    },
+    {
+      "repo": "uw-it-aca/uw-restclients-canvas",
+      "func_name": "Analytics.get_assignments_by_sis_course_id",
+      "reference": "Returns the assignment data for the given sis_course_id.",
+      "prediction": "Get the list of the given list.",
+      "rouge_l": 0.4,
+      "bleu4": 0.2277
     },
     {
       "repo": "singularityhub/sregistry-cli",
@@ -84,22 +101,6 @@
       "prediction": "Returns the file.",
       "rouge_l": 0.4,
       "bleu4": 0.1567
-    },
-    {
-      "repo": "Azure/azure-sdk-for-python",
-      "func_name": "AuthorizationManagementClient.classic_administrators",
-      "reference": "Returns an instance of the Classic Administrators API Version.",
-      "prediction": "Returns the current state of the given object.",
-      "rouge_l": 0.3529,
-      "bleu4": 0.2001
-    },
-    {
-      "repo": "quantopian/pgcontents",
-      "func_name": "PostgresContentsManager.get_file_id",
-      "reference": "Get the id of a file in the database.",
-      "prediction": "Returns a file.",
-      "rouge_l": 0.3333,
-      "bleu4": 0.0957
     }
   ]
 }

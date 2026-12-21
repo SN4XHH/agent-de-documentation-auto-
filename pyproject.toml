@@ -89,6 +89,7 @@ module = [
     "tree_sitter_go.*",
     "tree_sitter_java.*",
     "openapi_spec_validator.*",
+    "pyarrow.*",
 ]
 ignore_missing_imports = true
 

@@ -8,7 +8,8 @@ from abc import ABC, abstractmethod
 from docagent.ir.models import EndpointIR, FrameworkKind, ModuleIR
 
 _FLASK_PARAM_RE = re.compile(r"<(?:[a-zA-Z_]+:)?([a-zA-Z_][a-zA-Z0-9_]*)>")
-_EXPRESS_PARAM_RE = re.compile(r":([a-zA-Z_][a-zA-Z0-9_]*)")
+_FASTAPI_TYPED_PARAM_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*):[a-zA-Z_][a-zA-Z0-9_]*\}")
+_EXPRESS_PARAM_RE = re.compile(r"(?<=/):([a-zA-Z_][a-zA-Z0-9_]*)")
 _OPENAPI_PARAM_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 
 
@@ -26,7 +27,8 @@ def normalize_route_path(prefix: str, route: str) -> str:
     else:
         combined = "/"
 
-    # Convert Flask <int:id> -> {id} and Express :id -> {id}
+    # Convert FastAPI/Starlette {doc_path:path} -> {doc_path}, Flask <int:id> -> {id}, and Express /:id -> /{id}
+    combined = _FASTAPI_TYPED_PARAM_RE.sub(r"{\1}", combined)
     combined = _FLASK_PARAM_RE.sub(r"{\1}", combined)
     combined = _EXPRESS_PARAM_RE.sub(r"{\1}", combined)
     return re.sub(r"/{2,}", "/", combined)

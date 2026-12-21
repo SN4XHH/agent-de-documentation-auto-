@@ -70,10 +70,15 @@ def test_seq2seq_transformer_forward_and_greedy_decode() -> None:
     logits = model(src, tgt_in)
     assert logits.shape == (1, 4, 256)
 
-    gen = model.generate_greedy(src, max_new_tokens=6, repetition_penalty=1.15)
+    gen = model.generate_greedy(src, max_new_tokens=6, repetition_penalty=1.15, no_repeat_ngram_size=2)
     assert gen.shape[0] == 1
     assert gen.shape[1] >= 1
     assert gen.shape[1] <= 7
+    # Ensure no adjacent duplicate tokens and no repeated bigrams were emitted
+    seq = [int(t) for t in gen[0].tolist() if int(t) != BOS_ID]
+    assert all(seq[i] != seq[i + 1] for i in range(len(seq) - 1))
+    bigrams = [(seq[i], seq[i + 1]) for i in range(len(seq) - 1)]
+    assert len(bigrams) == len(set(bigrams))
 
 
 def test_create_provider_returns_custom_seq2seq() -> None:
@@ -100,3 +105,14 @@ def test_backend_exposes_seq2seq_provider_and_training_fields(monkeypatch: pytes
         assert "seq2seq_model_card" in body
         assert "seq2seq_training_summary" in body
         assert "seq2seq_evaluation" in body
+
+
+def test_normalize_route_path_handles_fastapi_path_converter() -> None:
+    """FastAPI `{doc_path:path}` must normalize cleanly to `{doc_path}` without nested braces."""
+    from docagent.extractors.api.base import normalize_route_path
+
+    assert normalize_route_path("", "/projects/{project_id}/docs/{doc_path:path}") == (
+        "/projects/{project_id}/docs/{doc_path}"
+    )
+    assert normalize_route_path("/api", "/users/:id") == "/api/users/{id}"
+    assert normalize_route_path("", "/items/<int:item_id>") == "/items/{item_id}"

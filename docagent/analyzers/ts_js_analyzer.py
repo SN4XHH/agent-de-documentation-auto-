@@ -210,10 +210,11 @@ class TypeScriptJavaScriptAnalyzer(BaseAnalyzer):
                 else raw_param.split(":")[0].split("=")[0].strip().removeprefix("...")
             )
             pname = pname.rstrip("?")
+            pname = " ".join(pname.split())
             type_node = child.child_by_field_name("type")
             ptype = node_text(type_node, source_bytes).lstrip(":").strip() if type_node else None
             val_node = child.child_by_field_name("value")
-            pval = node_text(val_node, source_bytes) if val_node else None
+            pval = " ".join(node_text(val_node, source_bytes).split()) if val_node else None
             params.append(
                 ParameterIR(
                     name=pname,

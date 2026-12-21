@@ -59,6 +59,7 @@ def run_seq2seq_evaluation(
     max_src_len = int(ckpt.get("max_src_len", cfg["tokenizer"]["max_src_len"]))
     max_new = int(e_cfg["max_new_tokens"])
     rep_pen = float(e_cfg["repetition_penalty"])
+    no_repeat_ngram = int(e_cfg.get("no_repeat_ngram_size", 2))
 
     rows = pq.read_table(test_path, columns=["repo", "func_name", "code", "summary"]).to_pylist()
     seed = int(ds_cfg["seed"])
@@ -82,7 +83,10 @@ def run_seq2seq_evaluation(
         src_tensor = torch.tensor([src_ids], dtype=torch.long, device=device)
 
         gen_ids = model.generate_greedy(
-            src_tensor, max_new_tokens=max_new, repetition_penalty=rep_pen
+            src_tensor,
+            max_new_tokens=max_new,
+            repetition_penalty=rep_pen,
+            no_repeat_ngram_size=no_repeat_ngram,
         )[0].tolist()
         pred = decode_tokens(tokenizer, gen_ids)
 
@@ -109,7 +113,12 @@ def run_seq2seq_evaluation(
     for row in sample_rows[:20]:
         src_ids = encode_source(tokenizer, str(row["code"]), max_src_len)
         src_tensor = torch.tensor([src_ids], dtype=torch.long, device=device)
-        rand_ids = untrained.generate_greedy(src_tensor, max_new_tokens=max_new, repetition_penalty=rep_pen)[0].tolist()
+        rand_ids = untrained.generate_greedy(
+            src_tensor,
+            max_new_tokens=max_new,
+            repetition_penalty=rep_pen,
+            no_repeat_ngram_size=no_repeat_ngram,
+        )[0].tolist()
         rand_pred = decode_tokens(tokenizer, rand_ids)
         base_rouges.append(compute_rouge_l(rand_pred, str(row["summary"])))
         base_bleus.append(compute_bleu4(rand_pred, str(row["summary"])))
@@ -118,7 +127,17 @@ def run_seq2seq_evaluation(
     n = max(1, len(sample_rows))
     nb = max(1, len(base_rouges))
 
-    report = {
+    random_baseline_metrics: dict[str, float] = {
+        "rouge_l": round(sum(base_rouges) / nb, 4),
+        "bleu4": round(sum(base_bleus) / nb, 4),
+    }
+    trained_metrics: dict[str, float] = {
+        "rouge_l": round(sum(trained_rouges) / n, 4),
+        "bleu4": round(sum(trained_bleus) / n, 4),
+        "exact_match": round(exact_matches / n, 4),
+        "avg_latency_ms": avg_latency_ms,
+    }
+    report: dict[str, Any] = {
         "evaluated_at": datetime.now(UTC).isoformat(),
         "run_id": model_card.get("run_id"),
         "uses_pretrained_llm": False,
@@ -127,19 +146,12 @@ def run_seq2seq_evaluation(
         "vocab_size": model_card.get("vocab_size"),
         "init_val_loss": model_card.get("init_val_loss"),
         "best_val_loss": model_card.get("best_val_loss"),
+        "no_repeat_ngram_size": no_repeat_ngram,
         "test_samples": len(sample_rows),
         "seed": seed,
         "device": str(device),
-        "random_baseline_metrics": {
-            "rouge_l": round(sum(base_rouges) / nb, 4),
-            "bleu4": round(sum(base_bleus) / nb, 4),
-        },
-        "metrics": {
-            "rouge_l": round(sum(trained_rouges) / n, 4),
-            "bleu4": round(sum(trained_bleus) / n, 4),
-            "exact_match": round(exact_matches / n, 4),
-            "avg_latency_ms": avg_latency_ms,
-        },
+        "random_baseline_metrics": random_baseline_metrics,
+        "metrics": trained_metrics,
         "samples_preview": sorted(pred_rows, key=lambda x: float(x["rouge_l"]), reverse=True)[:10],
     }
 
@@ -155,8 +167,8 @@ def run_seq2seq_evaluation(
 
     print(
         f"Seq2Seq from-scratch ({len(sample_rows)} test samples) | "
-        f"ROUGE-L={report['metrics']['rouge_l']} (random={report['random_baseline_metrics']['rouge_l']}) | "
-        f"BLEU-4={report['metrics']['bleu4']} | latency={avg_latency_ms}ms"
+        f"ROUGE-L={trained_metrics['rouge_l']} (random={random_baseline_metrics['rouge_l']}) | "
+        f"BLEU-4={trained_metrics['bleu4']} | latency={avg_latency_ms}ms"
     )
     return report
 

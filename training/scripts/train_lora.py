@@ -114,7 +114,8 @@ def run_training(
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    base_model = AutoModelForCausalLM.from_pretrained(base_model_id, torch_dtype=dtype).to(device)
+    base_model: Any = AutoModelForCausalLM.from_pretrained(base_model_id, torch_dtype=dtype)
+    base_model = base_model.to(device)
 
     encoded_train = [encode_example(tokenizer, r["code"], r["summary"], cfg) for r in train_subset]
     encoded_val = [encode_example(tokenizer, r["code"], r["summary"], cfg) for r in valid_subset]
@@ -143,7 +144,9 @@ def run_training(
     eval_every = max(1, int(t_cfg["eval_every_steps"]))
 
     optimizer = AdamW(model.parameters(), lr=float(t_cfg["learning_rate"]), weight_decay=0.01)
-    scheduler = get_linear_schedule_with_warmup(optimizer, num_warmup_steps=warmup_steps, num_training_steps=total_opt_steps)
+    scheduler = get_linear_schedule_with_warmup(  # type: ignore[no-untyped-call]
+        optimizer, num_warmup_steps=warmup_steps, num_training_steps=total_opt_steps
+    )
 
     loss_history: list[dict[str, Any]] = [
         {"step": 0, "train_loss": None, "eval_loss": base_eval_loss}
@@ -231,17 +234,18 @@ def run_training(
         prompt = build_prompt(tokenizer, r["code"], cfg)
         inputs = tokenizer(prompt, return_tensors="pt").to(device)
         with torch.no_grad():
-            gen = model.generate(
+            gen = model.generate(  # type: ignore[no-untyped-call]
                 **inputs,
                 max_new_tokens=int(cfg["evaluation"]["max_new_tokens"]),
                 do_sample=False,
                 pad_token_id=pad_id,
             )
         new_tokens = gen[0][inputs["input_ids"].shape[1] :]
-        samples.append(clean_generation(tokenizer.decode(new_tokens, skip_special_tokens=True)))
+        decoded = tokenizer.decode(new_tokens, skip_special_tokens=True)
+        samples.append(clean_generation(decoded if isinstance(decoded, str) else " ".join(decoded)))
 
     adapter_dir = run_dir / "adapter"
-    model.save_pretrained(adapter_dir)
+    model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(adapter_dir)
 
     with (run_dir / "loss_history.csv").open("w", newline="", encoding="utf-8") as fh:

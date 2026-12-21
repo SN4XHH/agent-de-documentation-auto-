@@ -39,5 +39,6 @@ training:
 evaluation:
   max_new_tokens: 30
   repetition_penalty: 1.15
+  no_repeat_ngram_size: 2
   report_json: "reports/seq2seq_evaluation.json"
   predictions_csv: "reports/seq2seq_predictions.csv"

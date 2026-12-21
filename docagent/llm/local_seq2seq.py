@@ -81,6 +81,7 @@ class LocalSeq2SeqService:
             src_tensor,
             max_new_tokens=max_new_tokens,
             repetition_penalty=1.15,
+            no_repeat_ngram_size=2,
         )[0].tolist()
         return decode_tokens(self._tokenizer, gen_ids)
 

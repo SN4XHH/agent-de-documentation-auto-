@@ -108,10 +108,12 @@ def run_lora_evaluation(
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    base_model = AutoModelForCausalLM.from_pretrained(base_model_id, torch_dtype=dtype).to(device)
+    base_model: Any = AutoModelForCausalLM.from_pretrained(base_model_id, torch_dtype=dtype)
+    base_model = base_model.to(device)
     base_preds, base_ms = _generate_batch(base_model, tokenizer, sample_rows, cfg, device)
 
-    ft_model = PeftModel.from_pretrained(base_model, str(adapter_dir)).to(device)
+    ft_model: Any = PeftModel.from_pretrained(base_model, str(adapter_dir))
+    ft_model = ft_model.to(device)
     ft_preds, ft_ms = _generate_batch(ft_model, tokenizer, sample_rows, cfg, device)
 
     pred_rows: list[dict[str, Any]] = []
@@ -151,7 +153,19 @@ def run_lora_evaluation(
     model_card_path = adapter_dir / "model_card.json"
     model_card = json.loads(model_card_path.read_text(encoding="utf-8")) if model_card_path.is_file() else {}
 
-    report = {
+    base_metrics: dict[str, float] = {
+        "rouge_l": round(sum(base_rouges) / n, 4),
+        "bleu4": round(sum(base_bleus) / n, 4),
+        "exact_match": round(base_exact / n, 4),
+        "avg_latency_ms": base_ms,
+    }
+    finetuned_metrics: dict[str, float] = {
+        "rouge_l": round(sum(ft_rouges) / n, 4),
+        "bleu4": round(sum(ft_bleus) / n, 4),
+        "exact_match": round(ft_exact / n, 4),
+        "avg_latency_ms": ft_ms,
+    }
+    report: dict[str, Any] = {
         "evaluated_at": datetime.now(UTC).isoformat(),
         "test_samples": len(sample_rows),
         "seed": seed,
@@ -160,18 +174,8 @@ def run_lora_evaluation(
         "adapter_run_id": model_card.get("run_id"),
         "base_eval_loss": model_card.get("base_eval_loss"),
         "finetuned_eval_loss": model_card.get("finetuned_eval_loss"),
-        "base_metrics": {
-            "rouge_l": round(sum(base_rouges) / n, 4),
-            "bleu4": round(sum(base_bleus) / n, 4),
-            "exact_match": round(base_exact / n, 4),
-            "avg_latency_ms": base_ms,
-        },
-        "finetuned_metrics": {
-            "rouge_l": round(sum(ft_rouges) / n, 4),
-            "bleu4": round(sum(ft_bleus) / n, 4),
-            "exact_match": round(ft_exact / n, 4),
-            "avg_latency_ms": ft_ms,
-        },
+        "base_metrics": base_metrics,
+        "finetuned_metrics": finetuned_metrics,
         "samples_preview": pred_rows[:12],
     }
 
@@ -199,8 +203,8 @@ def run_lora_evaluation(
         writer.writerows(pred_rows)
 
     print(
-        f"Base ROUGE-L={report['base_metrics']['rouge_l']} BLEU-4={report['base_metrics']['bleu4']} | "
-        f"Fine-tuned ROUGE-L={report['finetuned_metrics']['rouge_l']} BLEU-4={report['finetuned_metrics']['bleu4']}"
+        f"Base ROUGE-L={base_metrics['rouge_l']} BLEU-4={base_metrics['bleu4']} | "
+        f"Fine-tuned ROUGE-L={finetuned_metrics['rouge_l']} BLEU-4={finetuned_metrics['bleu4']}"
     )
     return report
 
