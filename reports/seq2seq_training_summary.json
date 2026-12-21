@@ -1,0 +1,82 @@
+{
+  "architecture": "CodeDocSeq2SeqTransformer (from scratch, ZERO pre-trained LLM)",
+  "run_id": "seq2seq_20261221T150840",
+  "uses_pretrained_llm": false,
+  "tokenizer_type": "Custom Byte-Level BPE (trained on CodeSearchNet-Python train split)",
+  "vocab_size": 4000,
+  "total_params": 1174784,
+  "d_model": 128,
+  "nhead": 4,
+  "num_encoder_layers": 2,
+  "num_decoder_layers": 2,
+  "dim_feedforward": 256,
+  "train_samples": 4096,
+  "val_samples": 512,
+  "epochs": 6,
+  "best_epoch": 6,
+  "init_val_loss": 8.8838,
+  "best_val_loss": 5.2555,
+  "duration_seconds": 411.04,
+  "checkpoint_file": "models\\seq2seq\\seq2seq_model.pt",
+  "tokenizer_file": "models\\seq2seq\\tokenizer.json",
+  "trained_at": "2026-12-21T15:15:31.102879+00:00",
+  "device": "cpu",
+  "loss_history": [
+    {
+      "epoch": 0,
+      "train_loss": null,
+      "val_loss": 8.8838,
+      "lr": 0.0012
+    },
+    {
+      "epoch": 1,
+      "train_loss": 6.8584,
+      "val_loss": 6.0207,
+      "lr": 0.001173
+    },
+    {
+      "epoch": 2,
+      "train_loss": 5.8608,
+      "val_loss": 5.6706,
+      "lr": 0.000987
+    },
+    {
+      "epoch": 3,
+      "train_loss": 5.5758,
+      "val_loss": 5.4757,
+      "lr": 0.00068
+    },
+    {
+      "epoch": 4,
+      "train_loss": 5.3439,
+      "val_loss": 5.3278,
+      "lr": 0.000347
+    },
+    {
+      "epoch": 5,
+      "train_loss": 5.1951,
+      "val_loss": 5.2772,
+      "lr": 9.6e-05
+    },
+    {
+      "epoch": 6,
+      "train_loss": 5.1339,
+      "val_loss": 5.2555,
+      "lr": 9.6e-05
+    }
+  ],
+  "sample_generations": [
+    {
+      "reference": "Save the current state of the current state to a pickle located at path.",
+      "prediction": "Returns a file."
+    },
+    {
+      "reference": "Nature paper CNN.",
+      "prediction": "This function is a list of the given set of the given set of the currents."
+    },
+    {
+      "reference": "A function that builds a stack of fully-connected layers for a given input tensor.",
+      "prediction": "Returns a list of the given file."
+    }
+  ]
+}

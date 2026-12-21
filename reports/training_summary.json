@@ -1,0 +1,57 @@
+{
+  "run_id": "run_20261218T152819",
+  "base_model_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "device": "cpu",
+  "gpu_name": "CPU",
+  "dtype": "torch.float32",
+  "train_samples": 32,
+  "eval_samples": 16,
+  "epochs": 1,
+  "optimizer_steps": 2,
+  "trainable_params": 1081344,
+  "total_params": 495114112,
+  "trainable_pct": 0.22,
+  "base_eval_loss": 3.4175,
+  "finetuned_eval_loss": 3.2899,
+  "duration_seconds": 778.87,
+  "loss_history": [
+    {
+      "step": 0,
+      "train_loss": null,
+      "eval_loss": 3.4175
+    },
+    {
+      "step": 1,
+      "train_loss": 3.5761,
+      "eval_loss": null
+    },
+    {
+      "step": 2,
+      "train_loss": 2.9997,
+      "eval_loss": 3.2899
+    }
+  ],
+  "completed_at": "2026-12-18T15:46:52.598546+00:00",
+  "validation": {
+    "run_id": "run_20261218T152819",
+    "valid": true,
+    "promoted": true,
+    "checks": {
+      "validation_loss": {
+        "ok": true,
+        "base_eval_loss": 3.4175,
+        "finetuned_eval_loss": 3.2899
+      },
+      "generation": {
+        "ok": true,
+        "samples_count": 3,
+        "samples": [
+          "This function saves a model and its parameters to a zip file, which can be used for deployment or storage.",
+          "This function takes unscaled images and applies a CNN to them, returning the output of the last fully connected layer.",
+          "This function defines a multi-layer perceptron (MLP) model with specified parameters."
+        ]
+      }
+    },
+    "validated_at": "2026-12-18T15:46:52.604546+00:00"
+  }
+}

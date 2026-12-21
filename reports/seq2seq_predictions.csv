@@ -1,0 +1,101 @@
+repo,func_name,reference,prediction,rouge_l,bleu4
+cloud9ers/gurumate,TaskScheduler.save_unmet,Save a message for later submission when its dependencies are met.,Returns the given list of the current object.,0.0,0.0927
+Qiskit/qiskit-terra,Bloch.plot_vectors,Plot the vector of the current object.,Returns a list of the given list of the given list of the given list of the given list of the given list of the.,0.1875,0.0687
+pytorch/vision,alexnet,R AlexNet model architecture from the. One weird trick... <https://arxiv. org / abs / 1404. 5997 > _ paper.,Returns a list of the given file.,0.0833,0.0592
+labstreaminglayer/liblsl-Python,StreamOutlet.push_chunk,Push a list of samples into the outlet.,Returns a list of the given object.,0.5333,0.3169
+ibm-watson-iot/iot-python,Devices.create,This method creates a new device in the bulk.,Returns the current state of the given list of the given set of the given file.,0.08,0.0769
+agile-geoscience/striplog,Striplog.prune,Remove intervals below a certain limit thickness. In place.,Returns a list of the given object.,0.125,0.1396
+SectorLabs/django-postgres-extra,HStoreRequiredSchemaEditorMixin.delete_model,Ran when a model is being deleted.,Returns the value of the given list of the current object.,0.0,0.0958
+open-mmlab/mmcv,scatter,Scatter inputs to target gpus.,Returns a list of the given file.,0.0,0.1562
+not-na/peng3d,PengWindow.set3d,Sets the OpenGL context to draw in 3D mode.,This method is a new function to the given file.,0.1053,0.1395
+streamlink/streamlink,CrunchyrollAPI.start_session,Starts a session against Crunchyroll s server.,Returns the current state of the given list of the current.,0.0,0.0958
+cloud9ers/gurumate,InputSplitter._store,Store one or more lines of input.,Returns the current object.,0.0,0.1427
+its-rigs/Trolly,Card.get_checklists,Returns a list of Checklist objects.,Get the list of the given list of the given list of the given list of the given list of the given list of the.,0.129,0.0639
+tensorflow/probability,StructuralTimeSeries.joint_log_prob,Builds the joint log-probability function for the given model and time series.,Returns the list of the given list of the current state.,0.25,0.1471
+tensorflow/probability,interpolate_scale,Helper which interpolates between two scales.,Returns a list of the given file.,0.0,0.1562
+vaexio/vaex,dt_year,Extracts the year out of a datetime column.,Returns a list of the given file.,0.1333,0.1915
+iotaledger/iota.lib.py,KeyGenerator.create_iterator,Creates a generator that can be used to progressively generate a new key.,Returns the given list of the current state.,0.0,0.0722
+c-soft/satel_integra,AsyncSatel.keep_alive,Keep connection alive.,Returns the current object.,0.0,0.3021
+gtaylor/python-route53,Route53Connection.create_hosted_zone,Creates and returns a new hosted zone.,Returns a list of the given file.,0.2857,0.2445
+phoikoi/sisy,Task.calc_next_run,Calculate next run time of this task.,Returns the current state of the given list of the given name.,0.1053,0.1039
+asciimoo/searx,autocompleter,Return autocompletion results.,Returns a list of the current state.,0.0,0.1562
+amorison/loam,CLIManager._bash_comp_command,Build a list of all CLI options for a given command.,Returns the given list of the current object.,0.2105,0.1559
+funilrys/PyFunceble,AdBlock._extract_base,Extract the base of the given element.,Returns a list of the given file.,0.4286,0.3457
+not-na/peng3d,Actor.setModel,Sets the model this actor should use when drawing.,Returns the current object.,0.1538,0.1029
+getsentry/sentry-hipchat-ac,Context.for_request,Creates a context for a specific request.,Returns a list of the given file.,0.1429,0.1858
+iotaledger/iota.lib.py,SandboxAdapter.get_jobs_url,Returns the URL to check job status.,Get the given file.,0.1818,0.1697
+4degrees/riffle,Item.addChild,Add *item* as child of this item.,Returns the list of the given value.,0.1429,0.1858
+cloud9ers/gurumate,add_children,Add children recursively to a binary tree.,Returns a list of the given file.,0.1429,0.1858
+Nic30/hwt,HwtSerializer.Entity,Return a string representation of the given entity.,Return a list of the given object.,0.6667,0.3564
+apache/airflow,AirflowKubernetesScheduler._make_safe_label_value,Make a safe label value from a string.,Returns a list of the given object.,0.1333,0.161
+PyCQA/pylint,DiaDefGenerator._set_default_options,Set different default options with _default dictionary.,Returns the current state of the given list of the specified.,0.0,0.0958
+its-rigs/Trolly,Checklist.get_checklist_information,Get all information for this Checklist. Returns a dictionary of values.,Get the list of the given list of the current object.,0.1818,0.1261
+UCBerkeleySETI/blimpy,Filterbank.compute_lst,Compute LST for observation.,Returns the given list of the current object.,0.0,0.1349
+Nic30/hwt,IfContainer._try_reduce,Try to reduce the list of if conditions.,Returns the list of the given list of the current state.,0.3158,0.212
+bloomreach/s4cmd,ThreadUtil.s3walk,Thread worker for s3walk.,Return a list of the given file.,0.0,0.1562
+hdima/erlport,encode,Encode Erlang external term.,Returns a list of the given file.,0.0,0.1562
+Clinical-Genomics/scout,default_panels,Update default panels for a case.,Returns a list of the given user.,0.1538,0.1858
+open-mmlab/mmcv,color_val,Convert various input types to color tuples.,Returns a list of the given object.,0.0,0.1562
+vaexio/vaex,DataFrame.select_lasso,Selects a lasso from the database.,Returns a list of the given object.,0.3077,0.2056
+uw-it-aca/uw-restclients-canvas,Sections.get_sections_with_students_in_course_by_sis_id,Returns a list of sections including students in the course.,Get the list of the given list of the givens.,0.3,0.1783
+librosa/librosa,__coord_chroma,Get chroma bin numbers.,Returns a list of the given object.,0.0,0.1562
+chaoss/grimoirelab-kingarthur,_JobScheduler.schedule_job_task,Schedule a job in the given queue.,Returns the current object.,0.1818,0.1697
+blockstack/zone-file-py,quote_field,Quote a field in a list of DNS records. Return the new data records.,Returns a list of the given data.,0.4762,0.1408
+cloud9ers/gurumate,fetch_pi_file,This will download a segment of pi from super-Computing. org if the file is already present.,Returns a file.,0.2,0.0078
+codelv/enaml-web,RawComponent.set_source,Set the source by parsing the source and inserting it into the component.,Returns the given list of the current object.,0.1905,0.095
+tensorflow/probability,jensen_shannon,A function that computes the Jensen-Shannon Csiszar-function in log-space.,Returns a list of the given list of the current state.,0.1739,0.1261
+AkihikoITOH/capybara,egg_info_matches,Return the version part of a string that matches the egg_info.,Returns a list of the given file.,0.2222,0.1247
+LionelAuroux/pyrser,Cursor.position,The current position of the cursor.,Returns the current object.,0.4,0.2868
+Qiskit/qiskit-terra,Choi.transpose,Return the transpose of the QuantumChannel.,Returns the given list of the specified data.,0.4286,0.2268
+uw-it-aca/uw-restclients-canvas,Analytics.get_assignments_by_sis_course_id,Returns the assignment data for the given sis_course_id.,Get the list of the given list of the given list of the given list of the given list of the given list of the.,0.1818,0.0687
+Azure/azure-sdk-for-python,ServiceBusService.receive_queue_message,Receive a message from a queue for processing.,Returns the current object.,0.0,0.1112
+trec-kba/streamcorpus-pipeline,PipelineFactory.create,Create a pipeline stage.,Returns a list of the given list of the specified.,0.1429,0.1261
+singularityhub/sregistry-cli,get_installdir,Returns the installation directory of the application.,Returns the file.,0.4,0.1864
+cloud9ers/gurumate,QtAnsiCodeProcessor.get_format,Returns a QTextCharFormat that encodes the current style attributes.,Get the given list of the current object.,0.2353,0.1863
+cloud9ers/gurumate,update_class,Replace stuff in the __dict__ of a class with new.,Returns a list of the given file.,0.1176,0.1439
+SmokinCaterpillar/pypet,CNNeuronGroup.build,Builds the neuron groups.,Returns a list of the given object.,0.1818,0.1858
+xtuml/pyxtuml,delete_globals,Remove global instances from the core data type integer.,Returns a list of the given name.,0.125,0.1396
+domainaware/parsedmarc,KafkaClient.strip_metadata,Removes report_metadata key from report dict.,Returns a new object.,0.0,0.1833
+Azure/azure-sdk-for-python,BaseHandler.open,Open the handler connection and authenticate session.,Returns the current object.,0.1818,0.1697
+tensorflow/probability,lu_matrix_inverse,Computes the matrix inverse given the matrix s LU decomposition.,Returns a list of the given file.,0.2353,0.1339
+Terrance/SkPy,SkypeUtils.userToId,Extract the username from a contact URL.,Returns a list of the given file.,0.1429,0.2056
+datacamp/pythonwhat,set_context,Update the student and solution context for a student environment.,Returns a list of the given file.,0.1176,0.1339
+Azure/azure-sdk-for-python,EventGridClient.publish_events,Publishes a batch of events to an Azure Event Grid topic.,Return a new file.,0.1333,0.0624
+quantopian/pgcontents,PostgresContentsManager.get_file_id,Get the id of a file in the database.,Returns a file.,0.3333,0.0957
+open-mmlab/mmcv,quantize,Quantize an array of-inf to max_val.,Returns a new file.,0.0,0.1833
+uw-it-aca/uw-restclients-canvas,Accounts.update_account,Updates the passed account. Returns the updated account.,Returns the given list of the current object.,0.25,0.2268
+Nic30/hwt,IfContainer.isSame,Returns True if this statement is the same meaning as the other statement.,Returns the current object.,0.2353,0.0419
+BD2KGenomics/toil-lib,call_adam,This function is called by the ADAM daemon.,Returns a list of the given file.,0.1333,0.161
+tnkteja/myhelp,HtmlReporter.write_html,Write html to fname properly encoded.,Return a list of the given file.,0.0,0.1562
+SmokinCaterpillar/pypet,make_ordinary_result,Turns a given shared data item into an ordinary one.,Returns a list of the given file.,0.2353,0.1339
+PyCQA/pylint,Run.cb_help_message,Optik callback for printing some help about a particular message.,Returns the value of the given file.,0.0,0.1018
+SmokinCaterpillar/pypet,_configure_logging,Configure the logging system.,Returns a list of the given file.,0.1818,0.1858
+PyProphet/pyprophet,filter,Filter sqMass files.,Returns a list of the given file.,0.0,0.1562
+OpenKMIP/PyKMIP,QueryRequestPayload.read,Reads the data encoding the object into the parts of the object.,Returns a list of the given list of the given file.,0.2609,0.1471
+ToucanToco/toucan-data-sdk,setup_cachedir,This function creates a joblib. Memory object in the cache object.,Returns a list of the given file.,0.2222,0.1161
+Azure/azure-sdk-for-python,AuthorizationManagementClient.classic_administrators,Returns an instance of the Classic Administrators API Version.,Returns the current state of the given object.,0.3529,0.2001
+cloud9ers/gurumate,DictDB.drop_matching_records,Remove a record from the DB.,Returns the list of the given list of the current state.,0.1176,0.1139
+cloud9ers/gurumate,setup_partitioner,Create a partitioner in the engine namespace.,Returns a list of the given file.,0.2857,0.2056
+PyCQA/pylint,ClassDiagram.add_object,Create a diagram object.,Returns the given list of the specified file.,0.0,0.1349
+chrisnorman7/wxgoodies,str_to_key,Converts a string like CTRL_ALT + K into a key.,Return a list of the given file.,0.125,0.1396
+ibm-watson-iot/iot-python,DeviceTypes.create,Register one or more new device types.,Returns the current state of the given list of the current.,0.0,0.0958
+PyCQA/pylint,FileState.set_msg_status,Set status for a given message at a given line.,Returns a list of the given value.,0.2353,0.1339
+AkihikoITOH/capybara,easy_install._load_template,Load the template file and return it as a string.,Returns a list of the given file.,0.2353,0.1439
+uw-it-aca/uw-restclients-canvas,Canvas._get_resource,Canvas GET method. Return representation of the requested resource.,Returns the user.,0.1667,0.0727
+zomux/deepy,NeuralNetwork.register_layer,Register the given layer so that it s param will be trained.,Returns the current object.,0.125,0.0486
+cloud9ers/gurumate,NotebookManager.list_notebooks,List all notebooks in the notebook dir. This returns a list of dicts of the form:: dict ( notebook_id = notebook name.,Returns the given list of the given file.,0.2857,0.062
+PythonSanSebastian/docstamp,change_xml_encoding,Modify the encoding entry in the XML file.,Returns a list of the given file.,0.2667,0.1782
+iotaledger/iota.lib.py,MultisigAddressBuilder.add_digest,Adds a digest into the sponge.,Returns the given list of the current object.,0.1429,0.1604
+LudovicRousseau/PyKCS11,Session.encrypt,This method encrypts the data and returns the encrypted data.,Return a list of the given file.,0.1176,0.121
+h2oai/h2o-3,H2OGenericEstimator.from_file,Creates a new generic estimator from an embedded file.,Returns a list of the given file.,0.25,0.1545
+5j9/wikitextparser,WikiText._pp_type_to_spans,Create the arguments for the parse function used in pformat method.,Returns the list of the given list of the current state.,0.1818,0.1261
+tensorflow/probability,_log_ndtr_lower,Asymptotic expansion version of Log [ cdf x ] appropriate for x <<-1.,Returns a list of the given list of the current object.,0.0909,0.1139
+h2non/pook,Mock.file,Reads the body from a disk file.,Returns the file.,0.4,0.1567
+reingart/gui2py,ItemContainerControl.append,Adds the item to the control associating the given data if not None.,Returns a list of the given file.,0.2,0.1037
+zomux/deepy,GeneralNeuralTrainer._learning_updates,Return updates in the training.,Returns the current state of the given list of the given name.,0.1176,0.1039
+h2oai/h2o-3,ModelBase._check_targets,Check that the two sets of records are the same length.,Returns a list of the given file.,0.2222,0.1161
+jrfonseca/xdot.py,Pen.copy,Create a copy of this pen.,Returns a list of the given object.,0.3077,0.2056
+AartGoossens/goldencheetahlib,GoldenCheetahClient._activity_endpoint,Construct the endpoint for the activity request.,Returns the current object.,0.1818,0.1697
+h2non/pook,BaseMatcher.compare,Compares two values with regular expression matching support.,Returns a list of the given value.,0.0,0.1354
+idlesign/django-sitetree,TreeItemAdmin.save_model,Saves a TreeItem model under certain Tree.,Returns the current object.,0.0,0.1427
+laplacesdemon/django-youtube,Video.entry,Connects to Youtube Api and retrieves the video entry object Returns a YouTubeVideoEntry object.,Returns the list of the current state.,0.0952,0.0756

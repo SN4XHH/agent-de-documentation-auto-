@@ -4,7 +4,7 @@ export interface Project {
   root_path: string;
   description: string;
   language: "fr" | "en";
-  provider: "gemini" | "openai" | "anthropic" | "ollama" | "mock";
+  provider: "gemini" | "openai" | "anthropic" | "ollama" | "seq2seq" | "finetuned" | "mock";
   model: string | null;
   created_at: string;
   updated_at: string;
@@ -119,6 +119,21 @@ export interface AskResponse {
   tokens: number;
 }
 
+export interface TrainingOverview {
+  running: boolean;
+  adapter_available: boolean;
+  model_card: Record<string, unknown> | null;
+  dataset_stats: Record<string, unknown> | null;
+  status: Record<string, unknown> | null;
+  training_summary: Record<string, unknown> | null;
+  lora_evaluation: Record<string, unknown> | null;
+  seq2seq_available?: boolean;
+  seq2seq_model_card?: Record<string, unknown> | null;
+  seq2seq_status?: Record<string, unknown> | null;
+  seq2seq_training_summary?: Record<string, unknown> | null;
+  seq2seq_evaluation?: Record<string, unknown> | null;
+}
+
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -194,6 +209,15 @@ export const api = {
     projectId: string,
     payload: { question: string; provider?: string; lang?: "fr" | "en" }
   ) => request<AskResponse>(`/projects/${projectId}/ask`, { method: "POST", body: JSON.stringify(payload) }),
+  getTrainingOverview: () => request<TrainingOverview>("/training/overview"),
+  startLoraTraining: (payload: { max_train_samples?: number; max_eval_samples?: number; epochs?: number; promote?: boolean }) =>
+    request<{ started: boolean; pid: number }>("/training/start", { method: "POST", body: JSON.stringify(payload) }),
+  evaluateLora: (maxSamples: number = 50) =>
+    request<{ started: boolean; pid: number }>(`/training/evaluate?max_samples=${maxSamples}`, { method: "POST" }),
+  startSeq2SeqTraining: (payload: { max_train_samples?: number; max_val_samples?: number; epochs?: number }) =>
+    request<{ started: boolean; pid: number }>("/training/seq2seq/start", { method: "POST", body: JSON.stringify(payload) }),
+  evaluateSeq2Seq: (maxSamples: number = 100) =>
+    request<{ started: boolean; pid: number }>(`/training/seq2seq/evaluate?max_samples=${maxSamples}`, { method: "POST" }),
 };
 
 export function openJobWebSocket(

@@ -1,0 +1,10 @@
+{
+  "run_id": "seq2seq_20261221T150840",
+  "status": "completed",
+  "device": "cpu",
+  "progress": 100,
+  "epochs": 6,
+  "init_val_loss": 8.8838,
+  "best_val_loss": 5.2555,
+  "duration_seconds": 411.04
+}

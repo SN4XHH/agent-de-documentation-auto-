@@ -1,0 +1,156 @@
+{
+  "evaluated_at": "2026-12-18T15:56:58.305844+00:00",
+  "test_samples": 16,
+  "seed": 42,
+  "device": "cpu",
+  "base_model_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "adapter_run_id": "run_20261218T152819",
+  "base_eval_loss": 3.4175,
+  "finetuned_eval_loss": 3.2899,
+  "base_metrics": {
+    "rouge_l": 0.1858,
+    "bleu4": 0.0969,
+    "exact_match": 0.0,
+    "avg_latency_ms": 16570.8
+  },
+  "finetuned_metrics": {
+    "rouge_l": 0.2048,
+    "bleu4": 0.1081,
+    "exact_match": 0.0,
+    "avg_latency_ms": 17422.2
+  },
+  "samples_preview": [
+    {
+      "repo": "cloud9ers/gurumate",
+      "func_name": "TaskScheduler.save_unmet",
+      "reference": "Save a message for later submission when its dependencies are met.",
+      "base_prediction": "This function saves a job's message ID and associates it with the job itself in a graph.",
+      "finetuned_prediction": "This function saves a job's message ID and associates it with the job itself in a graph.",
+      "base_rouge_l": 0.1379,
+      "finetuned_rouge_l": 0.1379,
+      "base_bleu4": 0.0799,
+      "finetuned_bleu4": 0.0799
+    },
+    {
+      "repo": "Qiskit/qiskit-terra",
+      "func_name": "Bloch.plot_vectors",
+      "reference": "Plot the vector of the current object.",
+      "base_prediction": "The function `plot_vectors` takes a list of vectors as input and plots them using `matplotlib`.",
+      "finetuned_prediction": "The function `plot_vectors` takes a list of vectors as input and plots them using `matplotlib`.",
+      "base_rouge_l": 0.1818,
+      "finetuned_rouge_l": 0.1818,
+      "base_bleu4": 0.091,
+      "finetuned_bleu4": 0.091
+    },
+    {
+      "repo": "pytorch/vision",
+      "func_name": "alexnet",
+      "reference": "R AlexNet model architecture from the. One weird trick... <https://arxiv. org / abs / 1404. 5997 > _ paper.",
+      "base_prediction": "This function initializes an AlexNet model from a pre-trained checkpoint or loads it from a specified URL.",
+      "finetuned_prediction": "This function initializes an AlexNet model from a pre-trained checkpoint or loads it from a specified URL.",
+      "base_rouge_l": 0.1714,
+      "finetuned_rouge_l": 0.1714,
+      "base_bleu4": 0.1022,
+      "finetuned_bleu4": 0.1022
+    },
+    {
+      "repo": "labstreaminglayer/liblsl-Python",
+      "func_name": "StreamOutlet.push_chunk",
+      "reference": "Push a list of samples into the outlet.",
+      "base_prediction": "The function `push_chunk` takes a list of values and optional parameters for timestamp and pushthrough.",
+      "finetuned_prediction": "The function `push_chunk` takes a list of values and optional parameters for timestamp and pushthrough.",
+      "base_rouge_l": 0.2609,
+      "finetuned_rouge_l": 0.2609,
+      "base_bleu4": 0.1619,
+      "finetuned_bleu4": 0.1619
+    },
+    {
+      "repo": "ibm-watson-iot/iot-python",
+      "func_name": "Devices.create",
+      "reference": "This method creates a new device in the bulk.",
+      "base_prediction": "The function `create` takes a list of devices as input and sends a POST request to the API endpoint `/api/v0002/bulk/devices/add`.",
+      "finetuned_prediction": "This function creates a list of devices and sends a POST request to the API endpoint to add them.",
+      "base_rouge_l": 0.1818,
+      "finetuned_rouge_l": 0.2857,
+      "base_bleu4": 0.0676,
+      "finetuned_bleu4": 0.0963
+    },
+    {
+      "repo": "agile-geoscience/striplog",
+      "func_name": "Striplog.prune",
+      "reference": "Remove intervals below a certain limit thickness. In place.",
+      "base_prediction": "This function takes a list of strip objects and prunes them based on various criteria.",
+      "finetuned_prediction": "This function takes a list of strip objects and prunes them based on various criteria.",
+      "base_rouge_l": 0.0833,
+      "finetuned_rouge_l": 0.0833,
+      "base_bleu4": 0.0823,
+      "finetuned_bleu4": 0.0823
+    },
+    {
+      "repo": "SectorLabs/django-postgres-extra",
+      "func_name": "HStoreRequiredSchemaEditorMixin.delete_model",
+      "reference": "Ran when a model is being deleted.",
+      "base_prediction": "The function `delete_model` removes all fields from a given model that are instances of `HStoreField`.",
+      "finetuned_prediction": "The function `delete_model` removes all fields from a given model that are instances of `HStoreField`.",
+      "base_rouge_l": 0.1818,
+      "finetuned_rouge_l": 0.1818,
+      "base_bleu4": 0.091,
+      "finetuned_bleu4": 0.091
+    },
+    {
+      "repo": "open-mmlab/mmcv",
+      "func_name": "scatter",
+      "reference": "Scatter inputs to target gpus.",
+      "base_prediction": "The `scatter` function takes a list of inputs, a list of target GPUs, and an optional dimension.",
+      "finetuned_prediction": "The `scatter` function takes a list of inputs, a list of target GPUs, and an optional dimension.",
+      "base_rouge_l": 0.3636,
+      "finetuned_rouge_l": 0.3636,
+      "base_bleu4": 0.108,
+      "finetuned_bleu4": 0.108
+    },
+    {
+      "repo": "not-na/peng3d",
+      "func_name": "PengWindow.set3d",
+      "reference": "Sets the OpenGL context to draw in 3D mode.",
+      "base_prediction": "The function `set3d` takes a `Camera` object as input and sets up the OpenGL environment for rendering 3D objects.",
+      "finetuned_prediction": "The function `set3d` sets up the OpenGL context for rendering a 3D scene using a camera.",
+      "base_rouge_l": 0.2857,
+      "finetuned_rouge_l": 0.4,
+      "base_bleu4": 0.0963,
+      "finetuned_bleu4": 0.1584
+    },
+    {
+      "repo": "streamlink/streamlink",
+      "func_name": "CrunchyrollAPI.start_session",
+      "reference": "Starts a session against Crunchyroll s server.",
+      "base_prediction": "The function `start_session` initializes a new session by calling `_api_call` with the parameters `{\"auth\": self.auth}` and passing the schema `_session_schema`.",
+      "finetuned_prediction": "The function `start_session` initializes a new session by calling `_api_call` with the parameters `{\"auth\": self.auth}` and passing the schema `_session_schema`.",
+      "base_rouge_l": 0.1429,
+      "finetuned_rouge_l": 0.1429,
+      "base_bleu4": 0.0676,
+      "finetuned_bleu4": 0.0676
+    },
+    {
+      "repo": "cloud9ers/gurumate",
+      "func_name": "InputSplitter._store",
+      "reference": "Store one or more lines of input.",
+      "base_prediction": "The function `_store` takes a list of lines and appends them to a buffer.",
+      "finetuned_prediction": "The function `_store` takes a list of lines and appends them to a buffer.",
+      "base_rouge_l": 0.0952,
+      "finetuned_rouge_l": 0.0952,
+      "base_bleu4": 0.1051,
+      "finetuned_bleu4": 0.1051
+    },
+    {
+      "repo": "its-rigs/Trolly",
+      "func_name": "Card.get_checklists",
+      "reference": "Returns a list of Checklist objects.",
+      "base_prediction": "The function `get_checklists` retrieves a list of checklists from a specified base URI using the provided query parameters.",
+      "finetuned_prediction": "This function retrieves a list of checklists from a specified base URI and processes each checklist to create a new checklist object.",
+      "base_rouge_l": 0.25,
+      "finetuned_rouge_l": 0.2857,
+      "base_bleu4": 0.1267,
+      "finetuned_bleu4": 0.109
+    }
+  ]
+}

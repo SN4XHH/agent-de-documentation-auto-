@@ -122,3 +122,12 @@ npx playwright test
 2. Assurez la couverture de tests (`pytest`), le typage strict (`mypy --strict`), le lint (`ruff`) et les tests frontend (`npm test`).
 3. Vérifiez la cohérence documentaire avec `docagent check`.
 <!-- docagent:end:contribution -->
+
+---
+
+## Équipe & Répartition des tâches
+
+| Membre | GitHub | Tâches & périmètre principal |
+|---|---|---|
+| **Ahmed Saad Ouabtar** | [`SN4XHH`](https://github.com/SN4XHH) | Architecture & IR (`docagent/ir`), analyseurs statiques (`ast` / `tree-sitter`), couche `LLMProvider` & prompts, cache SHA-256 / drift, base SQLAlchemy + Alembic et backend FastAPI (26 routes + WebSocket) |
+| **Abdelahad Elktiymi** | [`Ahad44444444444444`](https://github.com/Ahad44444444444444) | Extracteurs d'API multi-frameworks (FastAPI, Flask, Express, NestJS, Spring) & OpenAPI 3.1, interface web React + TypeScript (7 pages), banc d'évaluation (`datasets/` 8 projets), tests et documentation |

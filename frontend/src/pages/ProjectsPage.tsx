@@ -69,6 +69,8 @@ export function ProjectsPage({ t, projects, activeProjectId, onSelectProject, on
               <option value="openai">openai</option>
               <option value="anthropic">anthropic</option>
               <option value="ollama">ollama</option>
+              <option value="seq2seq">seq2seq (from scratch)</option>
+              <option value="finetuned">finetuned (LoRA)</option>
               <option value="mock">mock</option>
             </select>
             <div className="flex gap-2">

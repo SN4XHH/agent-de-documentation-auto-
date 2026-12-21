@@ -6,6 +6,8 @@ import asyncio
 import difflib
 import json
 import os
+import subprocess
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -45,12 +47,16 @@ from backend.schemas import (
     ProjectOut,
     ProjectUpdate,
     ProviderInfoOut,
+    Seq2SeqTrainRequest,
+    TrainingStartRequest,
 )
 from backend.services.eval_service import run_benchmark_evaluation
 from backend.services.job_manager import job_manager
 from docagent.cache.database import DocAgentDatabase
 from docagent.config import DocAgentConfig, load_config
 from docagent.llm.base import estimate_project_cost
+from docagent.llm.local_hf import LocalFinetunedService
+from docagent.llm.local_seq2seq import LocalSeq2SeqService
 from docagent.llm.prompt_loader import load_prompt
 from docagent.llm.providers import create_provider
 from docagent.llm.schemas import QAAnswerDraft
@@ -95,17 +101,29 @@ def list_providers() -> list[ProviderInfoOut]:
         ("openai", "gpt-4o-mini", "OPENAI_API_KEY"),
         ("anthropic", "claude-3-5-sonnet-latest", "ANTHROPIC_API_KEY"),
         ("ollama", "llama3.1", None),
+        ("seq2seq", "custom-seq2seq-transformer", None),
+        ("finetuned", "qwen2.5-coder-0.5b-lora", None),
         ("mock", "mock-deterministic", None),
     ]
-    return [
-        ProviderInfoOut(
-            name=name,
-            default_model=default_model,
-            env_var=env_var,
-            configured=True if env_var is None else bool(os.getenv(env_var)),
+    out: list[ProviderInfoOut] = []
+    for name, default_model, env_var in specs:
+        if name == "seq2seq":
+            configured = LocalSeq2SeqService.is_available()
+        elif name == "finetuned":
+            configured = LocalFinetunedService.is_available()
+        elif env_var is None:
+            configured = True
+        else:
+            configured = bool(os.getenv(env_var))
+        out.append(
+            ProviderInfoOut(
+                name=name,
+                default_model=default_model,
+                env_var=env_var,
+                configured=configured,
+            )
         )
-        for name, default_model, env_var in specs
-    ]
+    return out
 
 
 @app.get("/dashboard", response_model=DashboardStatsOut)
@@ -681,3 +699,118 @@ def ask_project_assistant(
         model=resp.model,
         tokens=resp.input_tokens + resp.output_tokens,
     )
+
+
+_ACTIVE_TRAINING_PROC: subprocess.Popen[bytes] | None = None
+
+
+def _read_json_file(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        return loaded if isinstance(loaded, dict) else None
+    except Exception:
+        return None
+
+
+@app.get("/training/overview")
+def get_training_overview() -> dict[str, Any]:
+    """Return preprocessed CodeSearchNet dataset stats, LoRA training status, and eval comparison."""
+    global _ACTIVE_TRAINING_PROC
+    running = _ACTIVE_TRAINING_PROC is not None and _ACTIVE_TRAINING_PROC.poll() is None
+    if not running:
+        _ACTIVE_TRAINING_PROC = None
+
+    model_card = _read_json_file(Path("models/finetuned/model_card.json"))
+    seq2seq_card = _read_json_file(Path("models/seq2seq/model_card.json"))
+    return {
+        "running": running,
+        "adapter_available": LocalFinetunedService.is_available(),
+        "model_card": model_card,
+        "dataset_stats": _read_json_file(Path("reports/dataset_statistics.json")),
+        "status": _read_json_file(Path("training/logs/status.json")),
+        "training_summary": _read_json_file(Path("reports/training_summary.json")),
+        "lora_evaluation": _read_json_file(Path("reports/lora_evaluation.json")),
+        "seq2seq_available": LocalSeq2SeqService.is_available(),
+        "seq2seq_model_card": seq2seq_card,
+        "seq2seq_status": _read_json_file(Path("training/logs/seq2seq_status.json")),
+        "seq2seq_training_summary": _read_json_file(Path("reports/seq2seq_training_summary.json")),
+        "seq2seq_evaluation": _read_json_file(Path("reports/seq2seq_evaluation.json")),
+    }
+
+
+@app.post("/training/start", status_code=202)
+def start_lora_training(payload: TrainingStartRequest) -> dict[str, Any]:
+    """Launch LoRA fine-tuning in a separate Python process if none is active."""
+    global _ACTIVE_TRAINING_PROC
+    if _ACTIVE_TRAINING_PROC is not None and _ACTIVE_TRAINING_PROC.poll() is None:
+        raise HTTPException(status_code=409, detail="A training or evaluation job is already running.")
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "training.scripts.train_lora",
+        "--max-samples",
+        str(payload.max_train_samples),
+        "--eval-samples",
+        str(payload.max_eval_samples),
+        "--epochs",
+        str(payload.epochs),
+    ]
+    if not payload.promote:
+        cmd.append("--no-promote")
+    _ACTIVE_TRAINING_PROC = subprocess.Popen(cmd)
+    return {"started": True, "pid": _ACTIVE_TRAINING_PROC.pid, "command": " ".join(cmd)}
+
+
+@app.post("/training/evaluate", status_code=202)
+def start_lora_evaluation(max_samples: int = 50) -> dict[str, Any]:
+    """Launch controlled Base vs LoRA Fine-Tuned evaluation in a separate process."""
+    global _ACTIVE_TRAINING_PROC
+    if _ACTIVE_TRAINING_PROC is not None and _ACTIVE_TRAINING_PROC.poll() is None:
+        raise HTTPException(status_code=409, detail="A training or evaluation job is already running.")
+
+    cmd = [sys.executable, "-m", "training.scripts.evaluate_lora", "--max-samples", str(max(5, min(500, max_samples)))]
+    _ACTIVE_TRAINING_PROC = subprocess.Popen(cmd)
+    return {"started": True, "pid": _ACTIVE_TRAINING_PROC.pid, "command": " ".join(cmd)}
+
+
+@app.post("/training/seq2seq/start", status_code=202)
+def start_seq2seq_training(payload: Seq2SeqTrainRequest) -> dict[str, Any]:
+    """Launch from-scratch Seq2Seq Transformer training in a separate Python process."""
+    global _ACTIVE_TRAINING_PROC
+    if _ACTIVE_TRAINING_PROC is not None and _ACTIVE_TRAINING_PROC.poll() is None:
+        raise HTTPException(status_code=409, detail="A training or evaluation job is already running.")
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "training.scripts.train_seq2seq",
+        "--max-samples",
+        str(payload.max_train_samples),
+        "--val-samples",
+        str(payload.max_val_samples),
+        "--epochs",
+        str(payload.epochs),
+    ]
+    _ACTIVE_TRAINING_PROC = subprocess.Popen(cmd)
+    return {"started": True, "pid": _ACTIVE_TRAINING_PROC.pid, "command": " ".join(cmd)}
+
+
+@app.post("/training/seq2seq/evaluate", status_code=202)
+def start_seq2seq_evaluation(max_samples: int = 100) -> dict[str, Any]:
+    """Launch evaluation of the custom from-scratch Seq2Seq Transformer vs random baseline."""
+    global _ACTIVE_TRAINING_PROC
+    if _ACTIVE_TRAINING_PROC is not None and _ACTIVE_TRAINING_PROC.poll() is None:
+        raise HTTPException(status_code=409, detail="A training or evaluation job is already running.")
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "training.scripts.evaluate_seq2seq",
+        "--max-samples",
+        str(max(10, min(1000, max_samples))),
+    ]
+    _ACTIVE_TRAINING_PROC = subprocess.Popen(cmd)
+    return {"started": True, "pid": _ACTIVE_TRAINING_PROC.pid, "command": " ".join(cmd)}
