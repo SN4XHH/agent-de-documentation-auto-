@@ -1,6 +1,6 @@
 # docagent.cache.database
 
-> **Chemin** : `docagent/cache/database.py` · **Langage** : `python` · **Couche** : `data` · **LOC** : 445
+> **Chemin** : `docagent/cache/database.py` · **Langage** : `python` · **Couche** : `data` · **LOC** : 530
 
 ## Aperçu
 
@@ -84,7 +84,7 @@ class DocAgentDatabase
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/cache/database.py#L120-L445`
+- **Source** : `docagent/cache/database.py#L120-L530`
 
 Normalized SQLite store backing DocAgent's index, cache, and audit history.
 
@@ -291,6 +291,39 @@ Return sample rows from key SQLite tables for UI and CLI inspection.
 | Paramètre | Type | Requis | Défaut | Description |
 |---|---|---|---|---|
 | `limit` | `int` | ❌ | `25` | Paramètre `limit`. |
+
+
+
+#### `DocAgentDatabase.execute_readonly_sql` (`method`)
+
+```python
+def execute_readonly_sql(sql: str, max_rows: int = 100) -> tuple[list[str], list[list[Any]]]
+```
+
+- **Retour** : `tuple[list[str], list[list[Any]]]`
+Execute a read-only SELECT/PRAGMA/WITH query against `docagent.db`.
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `sql` | `str` | ✅ | `—` | Paramètre `sql`. |
+| `max_rows` | `int` | ❌ | `100` | Paramètre `max_rows`. |
+
+
+
+#### `DocAgentDatabase.retrieve_qa_context` (`method`)
+
+```python
+def retrieve_qa_context(question: str) -> dict[str, Any]
+```
+
+- **Retour** : `dict[str, Any]`
+Retrieve relevant modules, symbols, endpoints, and schemas from SQLite for LLM Q&A.
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `question` | `str` | ✅ | `—` | Paramètre `question`. |
 
 
 

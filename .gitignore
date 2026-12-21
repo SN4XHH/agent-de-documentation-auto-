@@ -20,3 +20,9 @@ frontend/node_modules/
 frontend/dist/
 playwright-report/
 test-results/
+data/
+models/
+training/checkpoints/
+*.parquet
+*.safetensors
+*.pt

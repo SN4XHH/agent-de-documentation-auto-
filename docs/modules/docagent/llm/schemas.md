@@ -1,6 +1,6 @@
 # docagent.llm.schemas
 
-> **Chemin** : `docagent/llm/schemas.py` · **Langage** : `python` · **Couche** : `domain` · **LOC** : 58
+> **Chemin** : `docagent/llm/schemas.py` · **Langage** : `python` · **Couche** : `domain` · **LOC** : 67
 
 ## Aperçu
 
@@ -81,6 +81,22 @@ Structured LLM output for documenting a single module.
 | `overview` | `str` | ✅ | `Field(description='Clear architectural role and responsibilities')` |
 | `key_concepts` | `list[str]` | ❌ | `Field(default_factory=list)` |
 | `symbols` | `list[SymbolDocDraft]` | ❌ | `Field(default_factory=list)` |
+
+
+
+### `QAAnswerDraft` (`pydantic`)
+
+
+Structured LLM answer grounded in indexed SQLite/IR facts.
+
+
+
+| Champ | Type | Requis | Défaut |
+|---|---|---|---|
+| `answer` | `str` | ✅ | `—` |
+| `cited_modules` | `list[str]` | ❌ | `Field(default_factory=list)` |
+| `cited_symbols` | `list[str]` | ❌ | `Field(default_factory=list)` |
+| `confidence` | `str` | ❌ | `'high'` |
 
 
 
@@ -468,6 +484,72 @@ contribution: str
 
 - **Retour** : `str`
 Membre `ReadmeDraft.contribution`.
+
+
+
+
+---
+
+### `QAAnswerDraft` (`class`)
+
+```python
+class QAAnswerDraft(BaseModel)
+```
+
+- **Visibilité** : `public`
+
+- **Source** : `docagent/llm/schemas.py#L61-L67`
+
+Structured LLM answer grounded in indexed SQLite/IR facts.
+
+
+> Signature : `class QAAnswerDraft(BaseModel)`
+
+
+
+
+
+#### `QAAnswerDraft.answer` (`property`)
+
+```python
+answer: str
+```
+
+- **Retour** : `str`
+Membre `QAAnswerDraft.answer`.
+
+
+
+#### `QAAnswerDraft.cited_modules` (`property`)
+
+```python
+cited_modules: list[str] = Field(default_factory=list)
+```
+
+- **Retour** : `list[str]`
+Membre `QAAnswerDraft.cited_modules`.
+
+
+
+#### `QAAnswerDraft.cited_symbols` (`property`)
+
+```python
+cited_symbols: list[str] = Field(default_factory=list)
+```
+
+- **Retour** : `list[str]`
+Membre `QAAnswerDraft.cited_symbols`.
+
+
+
+#### `QAAnswerDraft.confidence` (`property`)
+
+```python
+confidence: str = 'high'
+```
+
+- **Retour** : `str`
+Membre `QAAnswerDraft.confidence`.
 
 
 

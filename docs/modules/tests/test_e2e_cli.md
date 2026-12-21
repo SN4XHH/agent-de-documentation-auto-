@@ -1,6 +1,6 @@
 # tests.test_e2e_cli
 
-> **Chemin** : `tests/test_e2e_cli.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 240
+> **Chemin** : `tests/test_e2e_cli.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 290
 
 ## Aperçu
 
@@ -214,6 +214,33 @@ Verify Gemini, OpenAI, Anthropic, and Ollama HTTP request/response parsing.
 | Paramètre | Type | Requis | Défaut | Description |
 |---|---|---|---|---|
 | `monkeypatch` | `pytest.MonkeyPatch` | ✅ | `—` | Paramètre `monkeypatch` (pytest.MonkeyPatch). |
+
+
+
+
+
+---
+
+### `test_portal_server_sql_and_qa_apis` (`function`)
+
+```python
+def test_portal_server_sql_and_qa_apis(tmp_path: Path) -> None
+```
+
+- **Visibilité** : `public`
+- **Retour** : `None`
+- **Source** : `tests/test_e2e_cli.py#L243-L290`
+
+Portal API handlers expose live SQLite SQL explorer, dataset, check, and grounded LLM Q&A.
+
+
+> Signature : `def test_portal_server_sql_and_qa_apis(tmp_path: Path) -> None`
+
+
+
+| Paramètre | Type | Requis | Défaut | Description |
+|---|---|---|---|---|
+| `tmp_path` | `Path` | ✅ | `—` | Paramètre `tmp_path` (Path). |
 
 
 

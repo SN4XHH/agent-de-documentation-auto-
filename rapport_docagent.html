@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocAgent — Rapport Technique</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --slate: #334155;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --code-bg: #f8fafc;
+      --ok: #059669;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: #f1f5f9;
+      line-height: 1.65;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+    }
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .toolbar button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .page {
+      max-width: 920px;
+      margin: 28px auto;
+      background: #ffffff;
+      padding: 56px 64px;
+      border-radius: 12px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+    }
+    .cover {
+      text-align: center;
+      padding: 36px 0 44px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+    .cover h1 {
+      font-size: 2.8rem;
+      margin: 12px 0 10px;
+      letter-spacing: -0.03em;
+    }
+    .cover .subtitle {
+      font-size: 1.15rem;
+      color: var(--slate);
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .meta-table {
+      text-align: left;
+      margin-top: 20px;
+    }
+    .abstract {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 18px 22px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0 32px;
+    }
+    .abstract h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+    }
+    .toc {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 24px;
+      margin-bottom: 36px;
+    }
+    .toc h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      border: none;
+      padding: 0;
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .toc a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .toc a:hover { text-decoration: underline; }
+    h2.chapter {
+      font-size: 1.55rem;
+      margin: 40px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      color: var(--text);
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 22px 0 8px;
+      color: var(--slate);
+    }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 24px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      border: 1px solid #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 0.92rem;
+    }
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--code-bg);
+      color: var(--slate);
+      font-weight: 700;
+      border-top: 2px solid var(--slate);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 16px 0 22px;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--code-bg);
+      text-align: center;
+    }
+    .kpi strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .kpi span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .badge-ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none; }
+      .page {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .cover { page-break-after: always; }
+      h2.chapter { page-break-after: avoid; }
+      table { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span class="toolbar-title">DocAgent — Rapport Technique (Décembre 2026)</span>
+    <button type="button" onclick="window.print()">Imprimer / Exporter en PDF</button>
+  </div>
+
+  <main class="page">
+    <section class="cover">
+      <div class="eyebrow">Ingénierie Logicielle, Analyse Statique &amp; Systèmes LLM</div>
+      <h1>DocAgent</h1>
+      <p class="subtitle">
+        Plateforme autonome de génération, gouvernance et évaluation de documentation logicielle
+      </p>
+      <table class="meta-table">
+        <tbody>
+          <tr><th>Moteur CLI &amp; Analyse</th><td>Python 3.12, Typer, Rich, Pydantic v2, <code>ast</code>, <code>tree-sitter</code></td></tr>
+          <tr><th>Base de données</th><td>SQLAlchemy 2.0, Alembic, SQLite (URL configurable)</td></tr>
+          <tr><th>Backend API</th><td>FastAPI, Uvicorn, WebSockets (<code>/jobs/{id}/stream</code>)</td></tr>
+          <tr><th>Interface Web</th><td>React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui, Mermaid</td></tr>
+          <tr><th>Fournisseurs LLM</th><td>Gemini, OpenAI, Anthropic, Ollama (local), Mock déterministe</td></tr>
+          <tr><th>Qualité &amp; CI</th><td><code>ruff</code>, <code>mypy --strict</code>, <code>pytest</code>, Vitest, Playwright, Docker Compose</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:28px;color:var(--muted);font-weight:600;">Décembre 2026</p>
+    </section>
+
+    <section class="abstract">
+      <h2>Résumé</h2>
+      <p>
+        <strong>DocAgent</strong> est un système autonome de maintenance documentaire conçu selon le principe architectural
+        <em>« analyse statique d'abord, rédaction LLM ensuite »</em>. Contrairement aux approches purement génératives sujettes aux hallucinations,
+        DocAgent extrait de manière déterministe les signatures, annotations de types, schémas de données, dépendances d'importation et endpoints HTTP
+        dans une Représentation Intermédiaire (IR) typée sous Pydantic v2. Les modèles de langage (Gemini, OpenAI, Anthropic ou Ollama)
+        reçoivent exclusivement cette IR sérialisée et produisent des descriptions structurées au format JSON strictement validé à température nulle (<em>T</em> = 0.0).
+        L'ensemble est orchestré par une CLI complète, une base relationnelle SQLAlchemy 2.0 avec migrations Alembic, un backend asynchrone FastAPI avec suivi WebSocket en temps réel,
+        une interface web React/TypeScript moderne et un banc d'évaluation multi-langage couvrant 8 projets de référence.
+      </p>
+    </section>
+
+    <nav class="toc">
+      <h2>Table des matières</h2>
+      <ol>
+        <li><a href="#ch1">Contexte, Objectifs et Principes Fondateurs</a></li>
+        <li><a href="#ch2">Architecture du Système et Représentation Intermédiaire</a></li>
+        <li><a href="#ch3">Base de Données Relationnelle et Cache Incrémental</a></li>
+        <li><a href="#ch4">Ingénierie LLM, Prompts Versionnés et Assistant Ancré</a></li>
+        <li><a href="#ch5">Backend FastAPI et Interface Web Moderne</a></li>
+        <li><a href="#ch6">Évaluation Expérimentale et Qualité Logicielle</a></li>
+        <li><a href="#ch7">Conclusion et Perspectives</a></li>
+      </ol>
+    </nav>
+
+    <section id="ch1">
+      <h2 class="chapter">1. Contexte, Objectifs et Principes Fondateurs</h2>
+      <h3>1.1 Problématique de la dette documentaire</h3>
+      <p>
+        Dans les projets logiciels multi-langages et multi-frameworks, la documentation technique se désynchronise rapidement du code source :
+        ajout ou suppression de paramètres, évolution des types de retour, nouveaux endpoints HTTP non reportés dans OpenAPI, ou liens internes cassés.
+        Une approche naïve reposant uniquement sur un LLM brut échoue généralement pour trois raisons :
+      </p>
+      <ol>
+        <li><strong>Hallucinations factuelles</strong> : invention de paramètres, de codes HTTP ou de types absents du code réel.</li>
+        <li><strong>Coût et latence</strong> : ré-analyse complète de dépôts inchangés sans mécanisme de cache ou de diff incrémental.</li>
+        <li><strong>Destruction des sections manuelles</strong> : écrasement de la prose rédigée par les développeurs dans <code>README.md</code>.</li>
+      </ol>
+
+      <h3>1.2 Principe central : Analyse statique d'abord, LLM ensuite</h3>
+      <p>DocAgent sépare strictement l'extraction des faits et la rédaction en langage naturel :</p>
+      <ul>
+        <li><strong>Couche déterministe</strong> : le scanner et les analyseurs (<code>ast</code> natif Python + <code>tree-sitter</code> pour Python, TypeScript, JavaScript, Go et Java) produisent une instance <code>ProjectIR</code> triée de façon stable.</li>
+        <li><strong>Couche rédactionnelle contrainte</strong> : chaque fournisseur <code>LLMProvider</code> reçoit l'IR JSON via des prompts versionnés (<code>docagent/llm/prompts/*.md</code>), impose une réponse JSON validée par Pydantic v2 avec ré-essai correctif automatique en cas d'erreur de schéma, et n'invente jamais d'identifiant ni de signature.</li>
+        <li><strong>Gouvernance continue</strong> : un détecteur d'écarts (<em>drift</em>) vérifie en continu la cohérence entre le code, les fiches Markdown, la spécification OpenAPI 3.1 et les liens internes.</li>
+      </ul>
+    </section>
+
+    <section id="ch2">
+      <h2 class="chapter">2. Architecture du Système et Représentation Intermédiaire</h2>
+      <h3>2.1 Organisation modulaire du dépôt</h3>
+      <table>
+        <caption>Organisation des principaux répertoires de DocAgent.</caption>
+        <thead>
+          <tr><th>Composant</th><th>Responsabilité</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>docagent/</code></td>
+            <td>Moteur cœur : CLI Typer, configuration Pydantic, scanner, analyseurs <code>ast</code>/<code>tree-sitter</code>, extracteurs API, IR, couche <code>LLMProvider</code>, générateurs, détecteur de drift et cache SQLite SHA-256.</td>
+          </tr>
+          <tr>
+            <td><code>backend/</code></td>
+            <td>API REST &amp; WebSocket FastAPI, modèles SQLAlchemy 2.0, migrations Alembic, gestionnaire de jobs asynchrones et moteur d'évaluation.</td>
+          </tr>
+          <tr>
+            <td><code>frontend/</code></td>
+            <td>Application React + Vite + TypeScript + Tailwind CSS + shadcn/ui (7 pages, mode sombre, FR/EN, palette <code>Ctrl+K</code>, Assistant IA et diagrammes Mermaid).</td>
+          </tr>
+          <tr>
+            <td><code>datasets/</code></td>
+            <td>Banc d'évaluation composé de 8 projets multi-langages avec vérité terrain (<code>expected.json</code>), dont un projet avec dérive documentaire intentionnelle.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2.2 Modèle de Représentation Intermédiaire (<code>docagent/ir/models.py</code>)</h3>
+      <ul>
+        <li><code>ProjectIR</code> : agrège <code>modules</code>, <code>schemas</code>, <code>endpoints</code>, <code>dependencies</code> et la répartition par couches architecturales (<code>api</code>, <code>service</code>, <code>data</code>, <code>domain</code>, <code>util</code>).</li>
+        <li><code>ModuleIR</code> : chemin POSIX relatif, langage (<code>python</code>, <code>typescript</code>, <code>javascript</code>, <code>go</code>, <code>java</code>), empreinte <code>sha256</code>, docstring, couche et liste d'erreurs non bloquantes (<code>parse_errors</code>).</li>
+        <li><code>SymbolIR</code> : identifiant canonique, nom qualifié, nature (<code>class</code>, <code>interface</code>, <code>struct</code>, <code>enum</code>, <code>function</code>, <code>method</code>, <code>constant</code>), visibilité, signature reconstruite, liste de <code>ParameterIR</code>, type de retour et localisation exacte (<code>SourceLocation</code>).</li>
+        <li><code>EndpointIR</code> : framework (<code>fastapi</code>, <code>flask</code>, <code>express</code>, <code>nestjs</code>, <code>spring</code>), méthode HTTP, chemin normalisé OpenAPI, paramètres (<code>path</code>, <code>query</code>, <code>header</code>, <code>cookie</code>, <code>body</code>), schéma de requête, réponses et codes d'erreur extraits statiquement.</li>
+        <li><code>SchemaIR</code> &amp; <code>FieldIR</code> : schémas issus des modèles Pydantic, dataclasses, <code>TypedDict</code>, modèles SQLAlchemy, interfaces TypeScript, DTO NestJS/Spring et structures Go.</li>
+      </ul>
+
+      <h3>2.3 Extracteurs d'API et Générateurs</h3>
+      <ol>
+        <li><strong>OpenAPI 3.1</strong> : <code>docagent/generators/openapi.py</code> génère <code>docs/api/openapi.yaml</code>, valide systématiquement la spécification via <code>openapi-spec-validator</code>, et produit <code>docs/api/README.md</code> avec exemples <code>curl</code> et payloads JSON.</li>
+        <li><strong>README non destructif</strong> : <code>docagent/generators/readme.py</code> ne réécrit que les blocs délimités par <code>&lt;!-- docagent:start:&lt;section&gt; --&gt;</code> et <code>&lt;!-- docagent:end:&lt;section&gt; --&gt;</code>, préservant le reste du fichier à l'octet près.</li>
+        <li><strong>Architecture Mermaid</strong> : <code>docagent/generators/architecture.py</code> construit le graphe de dépendances inter-modules et génère trois vues Mermaid (<code>flowchart TD</code> par couche, <code>sequenceDiagram</code> de flux de requête et <code>erDiagram</code> des schémas).</li>
+        <li><strong>Détection des écarts (Drift)</strong> : <code>docagent/drift/detector.py</code> signale les symboles publics non documentés, paramètres obsolètes ou manquants, divergences de types, endpoints absents/obsolètes dans OpenAPI et liens internes cassés, avec niveaux <code>error</code>, <code>warning</code> et <code>info</code> exportés vers <code>docs/.docagent/drift-report.json</code>.</li>
+      </ol>
+    </section>
+
+    <section id="ch3">
+      <h2 class="chapter">3. Base de Données Relationnelle et Cache Incrémental</h2>
+      <h3>3.1 Modèle relationnel SQLAlchemy 2.0 et Alembic (<code>backend/db/</code>)</h3>
+      <p>
+        La plateforme persiste l'état des projets, des exécutions et des documents via SQLAlchemy 2.0 (SQLite par défaut, URL configurable par <code>DOCAGENT_DATABASE_URL</code>)
+        et migrations versionnées Alembic (<code>0001_initial_schema.py</code>) :
+      </p>
+      <table>
+        <caption>Schéma relationnel de la base de données plateforme.</caption>
+        <thead>
+          <tr><th>Table</th><th>Clé / Relations</th><th>Rôle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>projects</code></td><td><code>id</code> (PK), <code>root_path</code> (UQ)</td><td>Dépôts enregistrés, langue et fournisseur LLM par défaut.</td></tr>
+          <tr><td><code>runs</code></td><td><code>id</code> (PK), <code>project_id</code> (FK)</td><td>Historique des exécutions asynchrones, progression (0–100&nbsp;%), cache hits, appels LLM et tokens.</td></tr>
+          <tr><td><code>documents</code></td><td><code>id</code> (PK), UQ(<code>project_id, path, version</code>)</td><td>Stockage versionné des documents générés ou édités manuellement.</td></tr>
+          <tr><td><code>drift_issues</code></td><td><code>id</code> (PK), <code>project_id</code> (FK), <code>run_id</code> (FK)</td><td>Écarts détectés classés par gravité et catégorie.</td></tr>
+          <tr><td><code>eval_results</code></td><td><code>id</code> (PK), <code>project_id</code> (FK)</td><td>Scores d'évaluation (précision, rappel, F1, précision drift, ROUGE-L).</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Les accès sont encapsulés dans des repositories typés (<code>ProjectRepository</code>, <code>RunRepository</code>, <code>DocumentRepository</code>, <code>DriftIssueRepository</code>, <code>EvalResultRepository</code>)
+        garantissant le typage strict sous <code>mypy --strict</code>.
+      </p>
+
+      <h3>3.2 Cache SHA-256 et Mode Incrémental Git</h3>
+      <p>
+        En complément de la base plateforme, le moteur CLI maintient un index local <code>docs/.docagent/docagent.db</code> couplé à GitPython (<code>docagent/cache/git_diff.py</code>).
+        Lors d'un appel <code>docagent generate --incremental</code>, seuls les fichiers modifiés depuis le dernier commit documenté dont l'empreinte SHA-256 a changé déclenchent un appel LLM ;
+        les modules inchangés réutilisent directement le brouillon JSON validé en cache.
+      </p>
+    </section>
+
+    <section id="ch4">
+      <h2 class="chapter">4. Ingénierie LLM, Prompts Versionnés et Assistant Ancré</h2>
+      <h3>4.1 Abstraction <code>LLMProvider</code></h3>
+      <p>Le module <code>docagent/llm/</code> expose une interface abstraite <code>LLMProvider</code> implémentée pour cinq fournisseurs :</p>
+      <ul>
+        <li><strong>Gemini</strong> (<code>gemini-2.5-flash</code> par défaut, variable <code>GEMINI_API_KEY</code>),</li>
+        <li><strong>OpenAI</strong> (<code>gpt-4o-mini</code>, variable <code>OPENAI_API_KEY</code>),</li>
+        <li><strong>Anthropic</strong> (<code>claude-3-5-sonnet-latest</code>, variable <code>ANTHROPIC_API_KEY</code>),</li>
+        <li><strong>Ollama</strong> (<code>llama3.1</code>, exécution locale via <code>OLLAMA_BASE_URL</code>),</li>
+        <li><strong>MockLLMProvider</strong> (fournisseur déterministe hors-ligne pour tests, CI et démonstrations).</li>
+      </ul>
+
+      <h3>4.2 Fiabilisation des sorties et Dataset JSONL</h3>
+      <p>DocAgent n'entraîne pas de poids propres : il contraint des modèles pré-entraînés via :</p>
+      <ol>
+        <li><strong>Cinq prompts versionnés</strong> (<code>module_doc_v1.md</code>, <code>api_enrich_v1.md</code>, <code>architecture_v1.md</code>, <code>readme_v1.md</code>, <code>qa_v1.md</code>) intégrant des exemples <em>few-shot</em> et des règles d'ancrage strictes.</li>
+        <li><strong>Validation Pydantic + Retry</strong> : la méthode <code>generate_structured</code> parse le JSON retourné, valide le schéma Pydantic et ré-injecte l'erreur de validation au modèle en cas de non-conformité.</li>
+        <li><strong>Contrôle des coûts</strong> : limitation de débit par fenêtre glissante (<code>RateLimiter</code>), regroupement des modules par budget de tokens (<code>max_tokens_per_batch</code>) et estimation préalable (<code>POST /estimate</code> et <code>--estimate</code>).</li>
+        <li><strong>Export de Dataset (<code>dataset.jsonl</code>)</strong> : chaque paire (<code>IR_JSON</code>, JSON structuré validé) est exportable pour l'évaluation ou le réglage fin (<em>fine-tuning</em>).</li>
+      </ol>
+    </section>
+
+    <section id="ch5">
+      <h2 class="chapter">5. Backend FastAPI et Interface Web Moderne</h2>
+      <h3>5.1 API REST et Streaming WebSocket (<code>backend/main.py</code>)</h3>
+      <p>Le backend délègue intégralement l'analyse et la génération au package <code>docagent</code> sans dupliquer sa logique :</p>
+      <ul>
+        <li>Gestion des projets : <code>POST /projects</code>, <code>GET /projects</code>, <code>GET /projects/{id}</code>, <code>PATCH /projects/{id}</code>, <code>DELETE /projects/{id}</code>.</li>
+        <li>Exécution asynchrone : <code>POST /projects/{id}/generate</code>, <code>GET /jobs/{id}</code>, <code>WS /jobs/{id}/stream</code> (diffusion en direct de l'avancement et des métriques).</li>
+        <li>Documentation &amp; Versioning : <code>GET /projects/{id}/docs</code>, <code>GET/PUT /projects/{id}/docs/{path}</code>, <code>GET /projects/{id}/openapi</code>, <code>GET /projects/{id}/diff</code>.</li>
+        <li>Gouvernance, Assistant IA &amp; Évaluation : <code>POST /projects/{id}/check</code>, <code>GET /projects/{id}/drift</code>, <code>GET /projects/{id}/health</code>, <code>POST /projects/{id}/ask</code>, <code>POST /estimate</code>, <code>POST /eval/run</code>, <code>GET /eval/{id}</code>.</li>
+      </ul>
+      <p>Les clés API restent strictement côté serveur ; <code>GET /providers</code> n'expose qu'un booléen <code>configured</code>.</p>
+
+      <h3>5.2 Frontend React, TypeScript, Tailwind et shadcn/ui (<code>frontend/</code>)</h3>
+      <p>L'interface web propose sept vues principales accessibles via une barre latérale, un sélecteur de projet global permanent et une palette de commandes rapide (<code>Ctrl+K</code>) :</p>
+      <ol>
+        <li><strong>Dashboard</strong> : indicateurs globaux, jauge SVG de score de santé (0–100&nbsp;%), assistant IA ancré sur le code (<code>POST /projects/{id}/ask</code>), dernière évaluation et exécutions récentes.</li>
+        <li><strong>Projets</strong> : enregistrement de dépôts, sélection du fournisseur LLM par défaut et suppression.</li>
+        <li><strong>Génération</strong> : choix du mode (<code>full</code>/<code>incremental</code>), estimation préalable des tokens/coûts, lancement asynchrone et barre de progression temps réel par WebSocket.</li>
+        <li><strong>Documentation</strong> : arborescence des fichiers avec numéro de version, aperçu Markdown, éditeur créant de nouvelles versions en base, explorateur OpenAPI, rendu automatique des diagrammes Mermaid et diff unifié colorisé.</li>
+        <li><strong>Écarts</strong> : déclenchement de l'analyse de drift et tableau filtrable par gravité (<code>error</code>, <code>warning</code>, <code>info</code>) et recherche textuelle.</li>
+        <li><strong>Évaluation</strong> : exécution du benchmark sur <code>datasets/</code> et affichage des scores détaillés par projet.</li>
+        <li><strong>Paramètres</strong> : bascule mode sombre/clair, changement de langue (<code>FR</code>/<code>EN</code>), choix du fournisseur LLM et statut des variables serveur.</li>
+      </ol>
+    </section>
+
+    <section id="ch6">
+      <h2 class="chapter">6. Évaluation Expérimentale et Qualité Logicielle</h2>
+      <h3>6.1 Banc d'évaluation multi-langage (<code>datasets/</code>)</h3>
+      <p>Le répertoire <code>datasets/</code> regroupe 8 projets couvrant les 5 langages et les 5 frameworks cibles :</p>
+      <table>
+        <caption>Composition du banc d'évaluation et résultats mesurés (fournisseur <code>mock</code>).</caption>
+        <thead>
+          <tr><th>Projet</th><th>Stack</th><th>Endpoints</th><th>Drift attendu</th><th>Rôle dans l'évaluation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>fastapi_orders</code></td><td>Python / FastAPI</td><td>3</td><td>Non</td><td>Extraction routes, schémas Pydantic, statuts d'erreur.</td></tr>
+          <tr><td><code>flask_inventory</code></td><td>Python / Flask</td><td>3</td><td>Non</td><td>Blueprint, paramètres typés <code>&lt;int:id&gt;</code>, <code>abort(404)</code>.</td></tr>
+          <tr><td><code>express_users</code></td><td>TS / Express</td><td>2</td><td>Non</td><td>Routes Express, auth middleware, DTO TypeScript.</td></tr>
+          <tr><td><code>js_webhooks</code></td><td>JS / Express</td><td>3</td><td>Non</td><td>Analyse JavaScript <code>tree-sitter</code>, query/path params.</td></tr>
+          <tr><td><code>nestjs_catalog</code></td><td>TS / NestJS</td><td>3</td><td>Non</td><td>Décorateurs <code>@Controller</code>, <code>@Get</code>, <code>@Post</code>, <code>@UseGuards</code>.</td></tr>
+          <tr><td><code>spring_invoices</code></td><td>Java / Spring</td><td>2</td><td>Non</td><td>Annotations <code>@RestController</code>, <code>@RequestMapping</code>, DTO.</td></tr>
+          <tr><td><code>go_notifications</code></td><td>Go</td><td>0</td><td>Non</td><td>Extraction <code>struct</code>, <code>interface</code> et méthodes récepteurs.</td></tr>
+          <tr><td><code>drifted_payments</code></td><td>Python / FastAPI</td><td>1</td><td>Oui (4 erreurs)</td><td>Documentation volontairement obsolète (<code>stale_parameter</code>, <code>type_mismatch</code>, <code>missing_endpoint</code>, <code>stale_endpoint</code>).</td></tr>
+        </tbody>
+      </table>
+
+      <div class="kpi-grid">
+        <div class="kpi"><strong>1.000</strong><span>Précision endpoints</span></div>
+        <div class="kpi"><strong>1.000</strong><span>Rappel endpoints</span></div>
+        <div class="kpi"><strong>1.000</strong><span>F1 endpoints</span></div>
+        <div class="kpi"><strong>1.000</strong><span>Précision Drift</span></div>
+        <div class="kpi"><strong>0.1441</strong><span>ROUGE-L (mock)</span></div>
+      </div>
+      <p>
+        Les métriques agrégées sont calculées par <code>backend/services/eval_service.py</code> sur ces 8 projets.
+        Le score ROUGE-L moyen obtenu avec le fournisseur déterministe <code>mock</code> est de 0.1441 (baseline lexicale servant de référence avant activation d'un modèle génératif distant ou local dans <code>.env</code>).
+      </p>
+
+      <h3>6.2 Synthèse des vérifications automatisées</h3>
+      <table>
+        <caption>Résultats des outils de vérification automatisée.</caption>
+        <thead>
+          <tr><th>Outil / Suite</th><th>Statut</th><th>Détails observés</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ruff check docagent backend tests</code></td><td class="badge-ok">Réussi</td><td>Aucune erreur de style ou de lint.</td></tr>
+          <tr><td><code>mypy docagent backend</code> (<code>strict</code>)</td><td class="badge-ok">Réussi</td><td>0 erreur sur 56 fichiers sources.</td></tr>
+          <tr><td><code>pytest</code> (<code>--cov=docagent --cov=backend</code>)</td><td class="badge-ok">Réussi</td><td>32 tests passés, couverture globale de 87&nbsp;%.</td></tr>
+          <tr><td><code>Vitest</code> (<code>npm test</code>)</td><td class="badge-ok">Réussi</td><td>Tests composants React et navigation FR/EN validés.</td></tr>
+          <tr><td><code>Vite Build</code> (<code>tsc -b &amp;&amp; vite build</code>)</td><td class="badge-ok">Réussi</td><td>Compilation TypeScript stricte et bundle production sans erreur.</td></tr>
+          <tr><td><code>Playwright E2E</code></td><td class="badge-ok">Réussi</td><td>Parcours utilisateur complet validé sur navigateur Chromium.</td></tr>
+          <tr><td><code>Docker Compose</code> (<code>docker compose config</code>)</td><td class="badge-ok">Réussi</td><td>Orchestration <code>backend</code> + <code>frontend</code> validée.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ch7">
+      <h2 class="chapter">7. Conclusion et Perspectives</h2>
+      <p>
+        DocAgent répond à l'ensemble des exigences d'une plateforme industrielle de documentation automatisée : extraction statique déterministe multi-langage,
+        orchestration LLM sans hallucination par schémas JSON stricts, mise à jour non destructive de <code>README.md</code>, détection d'écarts exploitable en CI,
+        persistance relationnelle versionnée sous SQLAlchemy 2.0 et interface web interactive temps réel.
+      </p>
+      <p>Les prochaines pistes d'évolution identifiées incluent :</p>
+      <ul>
+        <li>l'exécution de campagnes comparatives ROUGE-L entre Gemini, OpenAI, Anthropic et Ollama sur le banc <code>datasets/</code> ;</li>
+        <li>l'ajout d'analyseurs supplémentaires (Rust, C#) sur le même modèle <code>ProjectIR</code> ;</li>
+        <li>le déploiement distribué avec PostgreSQL via <code>DOCAGENT_DATABASE_URL</code> et stockage objet des artefacts documentaires.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{
+  "evaluated_at": "2026-12-21T15:34:56.959203+00:00",
+  "run_id": "seq2seq_20261221T150840",
+  "uses_pretrained_llm": false,
+  "architecture": "CodeDocSeq2SeqTransformer (from scratch, ZERO pre-trained LLM)",
+  "total_params": 1174784,
+  "vocab_size": 4000,
+  "init_val_loss": 8.8838,
+  "best_val_loss": 5.2555,
+  "no_repeat_ngram_size": 2,
+  "test_samples": 100,
+  "seed": 42,
+  "device": "cpu",
+  "random_baseline_metrics": {
+    "rouge_l": 0.0048,
+    "bleu4": 0.0964
+  },
+  "metrics": {
+    "rouge_l": 0.1752,
+    "bleu4": 0.1559,
+    "exact_match": 0.0,
+    "avg_latency_ms": 19.0
+  },
+  "samples_preview": [
+    {
+      "repo": "Nic30/hwt",
+      "func_name": "HwtSerializer.Entity",
+      "reference": "Return a string representation of the given entity.",
+      "prediction": "Return a list of the given object.",
+      "rouge_l": 0.6667,
+      "bleu4": 0.3564
+    },
+    {
+      "repo": "labstreaminglayer/liblsl-Python",
+      "func_name": "StreamOutlet.push_chunk",
+      "reference": "Push a list of samples into the outlet.",
+      "prediction": "Returns a list of the given object.",
+      "rouge_l": 0.5333,
+      "bleu4": 0.3169
+    },
+    {
+      "repo": "blockstack/zone-file-py",
+      "func_name": "quote_field",
+      "reference": "Quote a field in a list of DNS records. Return the new data records.",
+      "prediction": "Returns a list of the given data.",
+      "rouge_l": 0.4762,
+      "bleu4": 0.1408
+    },
+    {
+      "repo": "funilrys/PyFunceble",
+      "func_name": "AdBlock._extract_base",
+      "reference": "Extract the base of the given element.",
+      "prediction": "Returns a list of the given file.",
+      "rouge_l": 0.4286,
+      "bleu4": 0.3457
+    },
+    {
+      "repo": "Qiskit/qiskit-terra",
+      "func_name": "Choi.transpose",
+      "reference": "Return the transpose of the QuantumChannel.",
+      "prediction": "Returns the given list of the specified data.",
+      "rouge_l": 0.4286,
+      "bleu4": 0.2268
+    },
+    {
+      "repo": "Nic30/hwt",
+      "func_name": "IfContainer._try_reduce",
+      "reference": "Try to reduce the list of if conditions.",
+      "prediction": "Returns the list of the given list.",
+      "rouge_l": 0.4,
+      "bleu4": 0.2997
+    },
+    {
+      "repo": "LionelAuroux/pyrser",
+      "func_name": "Cursor.position",
+      "reference": "The current position of the cursor.",
+      "prediction": "Returns the current object.",
+      "rouge_l": 0.4,
+      "bleu4": 0.2868
+    },
+    {
+      "repo": "uw-it-aca/uw-restclients-canvas",
+      "func_name": "Analytics.get_assignments_by_sis_course_id",
+      "reference": "Returns the assignment data for the given sis_course_id.",
+      "prediction": "Get the list of the given list.",
+      "rouge_l": 0.4,
+      "bleu4": 0.2277
+    },
+    {
+      "repo": "singularityhub/sregistry-cli",
+      "func_name": "get_installdir",
+      "reference": "Returns the installation directory of the application.",
+      "prediction": "Returns the file.",
+      "rouge_l": 0.4,
+      "bleu4": 0.1864
+    },
+    {
+      "repo": "h2non/pook",
+      "func_name": "Mock.file",
+      "reference": "Reads the body from a disk file.",
+      "prediction": "Returns the file.",
+      "rouge_l": 0.4,
+      "bleu4": 0.1567
+    }
+  ]
+}

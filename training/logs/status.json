@@ -1,0 +1,12 @@
+{
+  "run_id": "run_20261218T152819",
+  "status": "completed",
+  "device": "cpu",
+  "progress": 100,
+  "step": 2,
+  "total_steps": 2,
+  "base_eval_loss": 3.4175,
+  "finetuned_eval_loss": 3.2899,
+  "promoted": true,
+  "duration_seconds": 778.87
+}

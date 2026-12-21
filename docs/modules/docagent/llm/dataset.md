@@ -1,6 +1,6 @@
 # docagent.llm.dataset
 
-> **Chemin** : `docagent/llm/dataset.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 93
+> **Chemin** : `docagent/llm/dataset.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 94
 
 ## Aperçu
 
@@ -186,7 +186,7 @@ def list_versioned_prompts() -> dict[str, str]
 
 - **Visibilité** : `public`
 - **Retour** : `dict[str, str]`
-- **Source** : `docagent/llm/dataset.py#L32-L39`
+- **Source** : `docagent/llm/dataset.py#L32-L40`
 
 Load all versioned v1 prompts for inspection in CLI and Web UI.
 
@@ -208,7 +208,7 @@ def build_dataset_samples(project: ProjectIR, db: DocAgentDatabase, lang: str = 
 
 - **Visibilité** : `public`
 - **Retour** : `list[DatasetSample]`
-- **Source** : `docagent/llm/dataset.py#L42-L77`
+- **Source** : `docagent/llm/dataset.py#L43-L78`
 
 Build deterministic `(IR_JSON -> structured JSON)` dataset samples from SQLite cache.
 
@@ -237,7 +237,7 @@ def export_llm_dataset(project: ProjectIR, db: DocAgentDatabase, output_path: Pa
 
 - **Visibilité** : `public`
 - **Retour** : `list[DatasetSample]`
-- **Source** : `docagent/llm/dataset.py#L80-L93`
+- **Source** : `docagent/llm/dataset.py#L81-L94`
 
 Export deterministic JSONL dataset to `docs/.docagent/dataset.jsonl`.
 

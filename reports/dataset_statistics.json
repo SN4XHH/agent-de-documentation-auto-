@@ -1,0 +1,18 @@
+{
+  "raw_rows": 455243,
+  "rejected_corrupt": 4,
+  "rejected_docstring_not_removable": 1312,
+  "rejected_code_too_long": 13759,
+  "rejected_summary_too_short": 2965,
+  "rejected_summary_too_long": 319,
+  "rejected_non_english": 521,
+  "rejected_empty_body": 9,
+  "duplicates_removed": 2,
+  "retained_total": 436352,
+  "train_count": 393267,
+  "validation_count": 21898,
+  "test_count": 21187,
+  "processed_size_mb": 85.15,
+  "duration_seconds": 345.52,
+  "generated_at": "2026-12-14T11:55:35.381702+00:00"
+}

@@ -1,0 +1,49 @@
+dataset:
+  hf_repo_id: "khemprogrammer/code-search-net-python"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  stats_file: "reports/dataset_statistics.json"
+  seed: 42
+  min_summary_words: 3
+  max_summary_words: 48
+  max_code_chars: 3000
+  max_code_lines: 120
+
+model:
+  base_model_id: "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+  finetuned_dir: "models/finetuned"
+  previous_dir: "models/finetuned_previous"
+  checkpoints_dir: "training/checkpoints"
+  max_code_tokens: 192
+  max_target_tokens: 48
+
+prompt:
+  system: "You are DocAgent-Coder, an assistant that writes concise, accurate one-sentence technical documentation for Python code."
+  instruction: "Describe in one sentence what the following Python code does."
+
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+
+training:
+  max_train_samples: 1500
+  max_eval_samples: 120
+  num_train_epochs: 1
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  warmup_ratio: 0.05
+  eval_every_steps: 20
+  status_file: "training/logs/status.json"
+
+evaluation:
+  max_test_samples: 100
+  max_new_tokens: 48
+  report_json: "reports/lora_evaluation.json"
+  predictions_csv: "reports/lora_predictions.csv"

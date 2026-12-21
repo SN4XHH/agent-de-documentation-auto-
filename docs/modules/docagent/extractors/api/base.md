@@ -1,6 +1,6 @@
 # docagent.extractors.api.base
 
-> **Chemin** : `docagent/extractors/api/base.py` · **Langage** : `python` · **Couche** : `api` · **LOC** : 47
+> **Chemin** : `docagent/extractors/api/base.py` · **Langage** : `python` · **Couche** : `api` · **LOC** : 49
 
 ## Aperçu
 
@@ -67,6 +67,28 @@ Symbole `_FLASK_PARAM_RE` (constant).
 
 ---
 
+### `_FASTAPI_TYPED_PARAM_RE` (`constant`)
+
+```python
+_FASTAPI_TYPED_PARAM_RE
+```
+
+- **Visibilité** : `protected`
+
+- **Source** : `docagent/extractors/api/base.py#L11-L11`
+
+Symbole `_FASTAPI_TYPED_PARAM_RE` (constant).
+
+
+> Signature : `_FASTAPI_TYPED_PARAM_RE`
+
+
+
+
+
+
+---
+
 ### `_EXPRESS_PARAM_RE` (`constant`)
 
 ```python
@@ -75,7 +97,7 @@ _EXPRESS_PARAM_RE
 
 - **Visibilité** : `protected`
 
-- **Source** : `docagent/extractors/api/base.py#L11-L11`
+- **Source** : `docagent/extractors/api/base.py#L12-L12`
 
 Symbole `_EXPRESS_PARAM_RE` (constant).
 
@@ -97,7 +119,7 @@ _OPENAPI_PARAM_RE
 
 - **Visibilité** : `protected`
 
-- **Source** : `docagent/extractors/api/base.py#L12-L12`
+- **Source** : `docagent/extractors/api/base.py#L13-L13`
 
 Symbole `_OPENAPI_PARAM_RE` (constant).
 
@@ -119,7 +141,7 @@ def normalize_route_path(prefix: str, route: str) -> str
 
 - **Visibilité** : `public`
 - **Retour** : `str`
-- **Source** : `docagent/extractors/api/base.py#L15-L32`
+- **Source** : `docagent/extractors/api/base.py#L16-L34`
 
 Combine prefix and route path into a clean OpenAPI-style path with `{param}` placeholders.
 
@@ -147,7 +169,7 @@ def extract_path_param_names(openapi_path: str) -> list[str]
 
 - **Visibilité** : `public`
 - **Retour** : `list[str]`
-- **Source** : `docagent/extractors/api/base.py#L35-L37`
+- **Source** : `docagent/extractors/api/base.py#L37-L39`
 
 Extract ordered path parameter names from an OpenAPI path string.
 
@@ -174,7 +196,7 @@ class BaseAPIExtractor(ABC)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/extractors/api/base.py#L40-L47`
+- **Source** : `docagent/extractors/api/base.py#L42-L49`
 
 Abstract base class for framework-specific HTTP endpoint extractors.
 

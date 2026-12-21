@@ -1,0 +1,44 @@
+dataset:
+  processed_dir: "data/processed"
+  seed: 42
+  tokenizer_train_samples: 25000
+  max_train_samples: 4096
+  max_val_samples: 512
+  max_test_samples: 100
+
+tokenizer:
+  vocab_size: 4000
+  min_frequency: 2
+  max_src_len: 96
+  max_tgt_len: 28
+
+model:
+  d_model: 128
+  nhead: 4
+  num_encoder_layers: 2
+  num_decoder_layers: 2
+  dim_feedforward: 256
+  dropout: 0.1
+  output_dir: "models/seq2seq"
+  checkpoint_file: "models/seq2seq/seq2seq_model.pt"
+  tokenizer_file: "models/seq2seq/tokenizer.json"
+  model_card_file: "models/seq2seq/model_card.json"
+
+training:
+  epochs: 6
+  batch_size: 64
+  learning_rate: 0.0012
+  weight_decay: 0.01
+  label_smoothing: 0.05
+  warmup_ratio: 0.08
+  grad_clip: 1.0
+  status_file: "training/logs/seq2seq_status.json"
+  summary_file: "reports/seq2seq_training_summary.json"
+  history_csv: "reports/seq2seq_loss_history.csv"
+
+evaluation:
+  max_new_tokens: 30
+  repetition_penalty: 1.15
+  no_repeat_ngram_size: 2
+  report_json: "reports/seq2seq_evaluation.json"
+  predictions_csv: "reports/seq2seq_predictions.csv"

@@ -28,6 +28,8 @@ MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
     "claude-3-5-sonnet-latest": (3.00, 15.00),
     "claude-3-5-haiku-latest": (0.80, 4.00),
     "llama3.1": (0.0, 0.0),
+    "qwen2.5-coder-0.5b-lora": (0.0, 0.0),
+    "custom-seq2seq-transformer": (0.0, 0.0),
     "mock-deterministic": (0.0, 0.0),
 }
 
@@ -140,7 +142,7 @@ def estimate_project_cost(
     output_tokens = int(input_tokens * 0.45)
 
     in_rate, out_rate = MODEL_PRICING_USD_PER_1M.get(model, (0.20, 0.80))
-    if provider == "ollama" or provider == "mock":
+    if provider in {"ollama", "finetuned", "seq2seq", "mock"}:
         in_rate, out_rate = (0.0, 0.0)
     cost = (input_tokens / 1_000_000) * in_rate + (output_tokens / 1_000_000) * out_rate
 

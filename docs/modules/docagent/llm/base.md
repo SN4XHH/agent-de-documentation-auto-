@@ -1,6 +1,6 @@
 # docagent.llm.base
 
-> **Chemin** : `docagent/llm/base.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 224
+> **Chemin** : `docagent/llm/base.py` · **Langage** : `python` · **Couche** : `unknown` · **LOC** : 226
 
 ## Aperçu
 
@@ -140,7 +140,7 @@ MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]]
 
 - **Visibilité** : `public`
 - **Retour** : `dict[str, tuple[float, float]]`
-- **Source** : `docagent/llm/base.py#L22-L32`
+- **Source** : `docagent/llm/base.py#L22-L34`
 
 Symbole `MODEL_PRICING_USD_PER_1M` (constant).
 
@@ -162,7 +162,7 @@ class LLMResponse(BaseModel)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/base.py#L35-L42`
+- **Source** : `docagent/llm/base.py#L37-L44`
 
 Metadata and raw content returned by an LLM call.
 
@@ -239,7 +239,7 @@ class CostEstimate(BaseModel)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/base.py#L45-L54`
+- **Source** : `docagent/llm/base.py#L47-L56`
 
 Pre-execution token and cost estimate for LLM documentation generation.
 
@@ -338,7 +338,7 @@ class StructuredOutputError(RuntimeError)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/base.py#L57-L58`
+- **Source** : `docagent/llm/base.py#L59-L60`
 
 Raised when an LLM fails to return valid Pydantic-conforming JSON after retries.
 
@@ -360,7 +360,7 @@ class RateLimiter
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/base.py#L61-L81`
+- **Source** : `docagent/llm/base.py#L63-L83`
 
 Thread-safe sliding-window rate limiter (requests per minute).
 
@@ -409,7 +409,7 @@ def estimate_tokens(text: str) -> int
 
 - **Visibilité** : `public`
 - **Retour** : `int`
-- **Source** : `docagent/llm/base.py#L84-L86`
+- **Source** : `docagent/llm/base.py#L86-L88`
 
 Estimate token count deterministically (~4 characters per token).
 
@@ -436,7 +436,7 @@ def extract_json_payload(raw_text: str) -> str
 
 - **Visibilité** : `public`
 - **Retour** : `str`
-- **Source** : `docagent/llm/base.py#L89-L99`
+- **Source** : `docagent/llm/base.py#L91-L101`
 
 Extract a JSON object string from raw LLM output (stripping Markdown fences if present).
 
@@ -463,7 +463,7 @@ def batch_modules_by_tokens(modules: list[ModuleIR], max_tokens_per_batch: int =
 
 - **Visibilité** : `public`
 - **Retour** : `list[list[ModuleIR]]`
-- **Source** : `docagent/llm/base.py#L102-L123`
+- **Source** : `docagent/llm/base.py#L104-L125`
 
 Group modules into deterministic batches without exceeding `max_tokens_per_batch`.
 
@@ -491,7 +491,7 @@ def estimate_project_cost(project: ProjectIR, provider: str, model: str, max_tok
 
 - **Visibilité** : `public`
 - **Retour** : `CostEstimate`
-- **Source** : `docagent/llm/base.py#L126-L155`
+- **Source** : `docagent/llm/base.py#L128-L157`
 
 Compute pre-flight token and USD cost estimate for a ProjectIR.
 
@@ -522,7 +522,7 @@ class LLMProvider(ABC)
 
 - **Visibilité** : `public`
 
-- **Source** : `docagent/llm/base.py#L158-L224`
+- **Source** : `docagent/llm/base.py#L160-L226`
 
 Abstract base class for DocAgent LLM providers.
 

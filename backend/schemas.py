@@ -7,6 +7,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+ProviderLiteral = Literal["gemini", "openai", "anthropic", "ollama", "finetuned", "seq2seq", "mock"]
+
 
 class ProjectCreate(BaseModel):
     """Payload to register a repository project."""
@@ -15,7 +17,7 @@ class ProjectCreate(BaseModel):
     root_path: str = Field(min_length=1, max_length=1024)
     description: str = ""
     language: Literal["fr", "en"] = "fr"
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] = "gemini"
+    provider: ProviderLiteral = "gemini"
     model: str | None = None
 
 
@@ -25,7 +27,7 @@ class ProjectUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
     language: Literal["fr", "en"] | None = None
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] | None = None
+    provider: ProviderLiteral | None = None
     model: str | None = None
 
 
@@ -49,7 +51,7 @@ class GenerateRequest(BaseModel):
     """Payload to trigger an asynchronous documentation generation job."""
 
     mode: Literal["full", "incremental"] = "full"
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] | None = None
+    provider: ProviderLiteral | None = None
     model: str | None = None
     lang: Literal["fr", "en"] | None = None
 
@@ -137,7 +139,7 @@ class EstimateRequest(BaseModel):
 
     project_id: str | None = None
     root_path: str | None = None
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] = "gemini"
+    provider: ProviderLiteral = "gemini"
     model: str | None = None
 
 
@@ -157,7 +159,7 @@ class EvalRunRequest(BaseModel):
     """Payload to run evaluation on the benchmark datasets."""
 
     datasets_dir: str = "datasets"
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] = "mock"
+    provider: ProviderLiteral = "mock"
     model: str | None = None
     lang: Literal["fr", "en"] = "en"
     project_id: str | None = None
@@ -207,9 +209,26 @@ class AskRequest(BaseModel):
     """Developer question directed to the grounded LLM code assistant."""
 
     question: str = Field(min_length=2, max_length=2000)
-    provider: Literal["gemini", "openai", "anthropic", "ollama", "mock"] | None = None
+    provider: ProviderLiteral | None = None
     model: str | None = None
     lang: Literal["fr", "en"] | None = None
+
+
+class TrainingStartRequest(BaseModel):
+    """Payload to launch a background LoRA fine-tuning run."""
+
+    max_train_samples: int = Field(default=128, ge=8, le=50000)
+    max_eval_samples: int = Field(default=40, ge=8, le=5000)
+    epochs: int = Field(default=1, ge=1, le=5)
+    promote: bool = True
+
+
+class Seq2SeqTrainRequest(BaseModel):
+    """Payload to train the custom from-scratch Seq2Seq Transformer."""
+
+    max_train_samples: int = Field(default=4096, ge=100, le=200000)
+    max_val_samples: int = Field(default=512, ge=32, le=20000)
+    epochs: int = Field(default=6, ge=1, le=30)
 
 
 class AskResponse(BaseModel):

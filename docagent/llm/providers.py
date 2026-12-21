@@ -494,6 +494,126 @@ class MockLLMProvider(LLMProvider):
         }
 
 
+class FinetunedHFProvider(MockLLMProvider):
+    """Local fine-tuned Qwen2.5-Coder-0.5B LoRA provider grounded strictly in IR facts."""
+
+    provider_name = "finetuned"
+    default_model = "qwen2.5-coder-0.5b-lora"
+
+    @staticmethod
+    def is_available() -> bool:
+        """Return True if the promoted LoRA adapter and runtime dependencies exist."""
+        from docagent.llm.local_hf import LocalFinetunedService
+
+        return LocalFinetunedService.is_available()
+
+    def _synthesize_from_prompt(self, system_prompt: str, user_prompt: str) -> str:
+        """Keep static IR keys deterministic while enriching Python descriptions via LoRA."""
+        is_fr = "TARGET_LANG=en" not in user_prompt
+        payload = self._extract_embedded_json(user_prompt)
+
+        if "module_doc_v1" in system_prompt:
+            skeleton = self._build_module_doc(payload, is_fr=is_fr)
+            from docagent.llm.local_hf import LocalFinetunedService, local_hf_service
+
+            lang = str(payload.get("language", "python"))
+            if lang == "python" and LocalFinetunedService.is_available():
+                raw_symbols = payload.get("symbols", [])
+                code_snippets = [str(s.get("signature", "")) for s in raw_symbols if isinstance(s, dict)][:8]
+                if code_snippets:
+                    try:
+                        mod_desc = local_hf_service.describe_code("\n".join(code_snippets), kind="module")
+                        if mod_desc:
+                            skeleton["overview"] = mod_desc
+                    except Exception:
+                        pass
+
+                sig_by_id: dict[str, tuple[str, str]] = {}
+                for s in raw_symbols:
+                    if isinstance(s, dict):
+                        sig_by_id[str(s.get("id", ""))] = (str(s.get("signature", "")), str(s.get("kind", "function")))
+                        for c in s.get("children", []):
+                            if isinstance(c, dict):
+                                sig_by_id[str(c.get("id", ""))] = (
+                                    str(c.get("signature", "")),
+                                    str(c.get("kind", "function")),
+                                )
+
+                for sym_item in skeleton.get("symbols", []):
+                    sid = str(sym_item.get("symbol_id", ""))
+                    sig, kind = sig_by_id.get(sid, ("", "function"))
+                    if sig and kind in {"function", "method", "class"}:
+                        try:
+                            desc = local_hf_service.describe_code(sig, kind=kind)
+                            if desc:
+                                sym_item["summary"] = desc
+                        except Exception:
+                            pass
+            return json.dumps(skeleton, ensure_ascii=False)
+
+        return super()._synthesize_from_prompt(system_prompt, user_prompt)
+
+
+class CustomSeq2SeqProvider(MockLLMProvider):
+    """From-scratch Transformer Seq2Seq provider (zero pre-trained LLM weights)."""
+
+    provider_name = "seq2seq"
+    default_model = "custom-seq2seq-transformer"
+
+    @staticmethod
+    def is_available() -> bool:
+        """Return True if the custom Seq2Seq checkpoint and tokenizer exist."""
+        from docagent.llm.local_seq2seq import LocalSeq2SeqService
+
+        return LocalSeq2SeqService.is_available()
+
+    def _synthesize_from_prompt(self, system_prompt: str, user_prompt: str) -> str:
+        """Keep IR facts deterministic while summarizing Python code via our custom Seq2Seq model."""
+        is_fr = "TARGET_LANG=en" not in user_prompt
+        payload = self._extract_embedded_json(user_prompt)
+
+        if "module_doc_v1" in system_prompt:
+            skeleton = self._build_module_doc(payload, is_fr=is_fr)
+            from docagent.llm.local_seq2seq import LocalSeq2SeqService, local_seq2seq_service
+
+            lang = str(payload.get("language", "python"))
+            if lang == "python" and LocalSeq2SeqService.is_available():
+                raw_symbols = payload.get("symbols", [])
+                code_snippets = [str(s.get("signature", "")) for s in raw_symbols if isinstance(s, dict)][:8]
+                if code_snippets:
+                    try:
+                        mod_desc = local_seq2seq_service.describe_code("\n".join(code_snippets))
+                        if mod_desc:
+                            skeleton["overview"] = mod_desc
+                    except Exception:
+                        pass
+
+                sig_by_id: dict[str, tuple[str, str]] = {}
+                for s in raw_symbols:
+                    if isinstance(s, dict):
+                        sig_by_id[str(s.get("id", ""))] = (str(s.get("signature", "")), str(s.get("kind", "function")))
+                        for c in s.get("children", []):
+                            if isinstance(c, dict):
+                                sig_by_id[str(c.get("id", ""))] = (
+                                    str(c.get("signature", "")),
+                                    str(c.get("kind", "function")),
+                                )
+
+                for sym_item in skeleton.get("symbols", []):
+                    sid = str(sym_item.get("symbol_id", ""))
+                    sig, kind = sig_by_id.get(sid, ("", "function"))
+                    if sig and kind in {"function", "method", "class"}:
+                        try:
+                            desc = local_seq2seq_service.describe_code(sig)
+                            if desc:
+                                sym_item["summary"] = desc
+                        except Exception:
+                            pass
+            return json.dumps(skeleton, ensure_ascii=False)
+
+        return super()._synthesize_from_prompt(system_prompt, user_prompt)
+
+
 def create_provider(
     provider_name: str,
     model: str | None = None,
@@ -518,6 +638,10 @@ def create_provider(
         return AnthropicProvider(**common)
     if provider_name == "ollama":
         return OllamaProvider(**common)
+    if provider_name == "finetuned":
+        return FinetunedHFProvider(**common)
+    if provider_name == "seq2seq":
+        return CustomSeq2SeqProvider(**common)
     if provider_name == "mock":
         return MockLLMProvider(**common)
     raise ValueError(f"Unsupported LLM provider: {provider_name}")

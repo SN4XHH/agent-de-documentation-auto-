@@ -9,7 +9,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-ProviderName = Literal["gemini", "openai", "anthropic", "ollama", "mock"]
+ProviderName = Literal["gemini", "openai", "anthropic", "ollama", "finetuned", "seq2seq", "mock"]
 LanguageCode = Literal["fr", "en"]
 
 
